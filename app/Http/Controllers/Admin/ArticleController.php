@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\ArticleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -60,7 +61,15 @@ class ArticleController extends Controller
         /** @var User $author */
         $author = User::findOrFail($authorId);
 
-        $article = $this->service->create($author, $request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('cover_image')) {
+            $data['cover_image'] = $request->file('cover_image')->store('articles', 'public');
+        } else {
+            unset($data['cover_image']);
+        }
+
+        $article = $this->service->create($author, $data);
 
         return redirect()->route('admin.articles.edit', $article)
             ->with('success', 'Article created.');
@@ -82,6 +91,19 @@ class ArticleController extends Controller
     public function update(UpdateArticleRequest $request, Article $article): RedirectResponse
     {
         $data = $request->validated();
+        unset($data['cover_image'], $data['remove_cover_image']);
+
+        if ($request->boolean('remove_cover_image')) {
+            if ($article->cover_image) {
+                Storage::disk('public')->delete($article->cover_image);
+            }
+            $data['cover_image'] = null;
+        } elseif ($request->hasFile('cover_image')) {
+            if ($article->cover_image) {
+                Storage::disk('public')->delete($article->cover_image);
+            }
+            $data['cover_image'] = $request->file('cover_image')->store('articles', 'public');
+        }
 
         if ($request->filled('author_id')) {
             $data['author_id'] = $request->integer('author_id');

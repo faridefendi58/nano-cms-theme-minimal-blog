@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string                          $slug
  * @property string                          $content
  * @property string|null                     $excerpt
+ * @property string|null                     $cover_image
+ * @property string|null                     $seo_title
+ * @property string|null                     $seo_description
  * @property bool                            $is_premium
  * @property \Illuminate\Support\Carbon|null $published_at
  * @property \Illuminate\Support\Carbon      $created_at
@@ -36,6 +39,9 @@ class Article extends Model
         'slug',
         'content',
         'excerpt',
+        'cover_image',
+        'seo_title',
+        'seo_description',
         'is_premium',
         'status',
         'published_at',

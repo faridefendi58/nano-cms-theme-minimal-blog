@@ -31,7 +31,7 @@ class AuthenticatedSessionController extends Controller
         /** @var \App\Models\User $user */
         $user = $request->user();
 
-        $default = $user->isAdmin()
+        $default = $user->isAdmin() || $user->isAuthor()
             ? route('admin.dashboard', absolute: false)
             : route('dashboard', absolute: false);
 

@@ -92,6 +92,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Category & tag creation (used by inline form on article create/edit)
         Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
         Route::post('/tags', [AdminTagController::class, 'store'])->name('tags.store');
+
+        // Categories management
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
+            ->name('categories.destroy');
+
+        // Tags management
+        Route::get('/tags', [AdminTagController::class, 'index'])->name('tags.index');
+        Route::delete('/tags/{tag}', [AdminTagController::class, 'destroy'])->name('tags.destroy');
     });
 
     // ── Admin-only ────────────────────────────────────────────────────────
@@ -121,15 +130,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
         Route::delete('/plans/{plan}', [AdminPlanController::class, 'destroy'])->name('plans.destroy');
         Route::patch('/plans/{plan}/toggle', [AdminPlanController::class, 'toggle'])->name('plans.toggle');
-
-        // Categories management
-        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
-        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
-            ->name('categories.destroy');
-
-        // Tags management
-        Route::get('/tags', [AdminTagController::class, 'index'])->name('tags.index');
-        Route::delete('/tags/{tag}', [AdminTagController::class, 'destroy'])->name('tags.destroy');
     });
 });
 

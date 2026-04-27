@@ -3,6 +3,7 @@
 namespace App\Seo;
 
 use App\Models\Article;
+use Illuminate\Support\Facades\Storage;
 
 class SeoService
 {
@@ -25,14 +26,20 @@ class SeoService
      */
     public function fromArticle(Article $article): SeoData
     {
-        $description = $article->excerpt
+        $description = $article->seo_description
+            ?? $article->excerpt
             ?? $this->truncate(strip_tags($article->content));
 
+        $ogImage = $article->cover_image
+            ? Storage::disk('public')->url($article->cover_image)
+            : null;
+
         return new SeoData(
-            title:        $article->title,
+            title:        $article->seo_title ?? $article->title,
             description:  $this->truncate($description),
             canonicalUrl: route('articles.show', $article),
             ogType:       'article',
+            ogImage:      $ogImage,
             publishedAt:  $article->published_at?->toIso8601String(),
             authorName:   $article->author->name,
             noIndex:      $article->isDraft() || $article->is_premium,

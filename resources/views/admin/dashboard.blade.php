@@ -1,6 +1,7 @@
 <x-layouts.admin title="Dashboard">
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        @if (Auth::user()->isAdmin())
         <x-admin.stat-card
             label="Total Users"
             :value="$stats['total_users']"
@@ -16,6 +17,7 @@
             :value="$stats['pending_payments']"
             color="yellow"
         />
+        @endif
         <x-admin.stat-card
             label="Total Articles"
             :value="$stats['total_articles']"
@@ -48,6 +50,7 @@
             </a>
         @endif
 
+        @if (Auth::user()->isAdmin())
         <a href="{{ route('admin.users.index') }}"
            class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow hover:bg-gray-50 transition">
             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
@@ -61,6 +64,7 @@
                 <p class="text-xs text-gray-400">Edit roles & memberships</p>
             </div>
         </a>
+        @endif
 
         <a href="{{ route('admin.articles.index') }}"
            class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow hover:bg-gray-50 transition">

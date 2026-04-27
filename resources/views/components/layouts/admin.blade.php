@@ -47,14 +47,12 @@
                 <x-admin.nav-item :href="route('admin.articles.index')" :active="request()->routeIs('admin.articles.*')" icon="article">
                     Articles
                 </x-admin.nav-item>
-                @if (Auth::user()->isAdmin())
                 <x-admin.nav-item :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')" icon="folder">
                     Categories
                 </x-admin.nav-item>
                 <x-admin.nav-item :href="route('admin.tags.index')" :active="request()->routeIs('admin.tags.*')" icon="tag">
                     Tags
                 </x-admin.nav-item>
-                @endif
             </div>
 
             {{-- Members --}}

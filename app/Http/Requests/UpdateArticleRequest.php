@@ -31,8 +31,12 @@ class UpdateArticleRequest extends FormRequest
             'status'       => ['required', 'in:draft,published'],
             'published_at' => ['nullable', 'date'],
             'category_id'  => ['nullable', 'integer', 'exists:categories,id'],
-            'tags'         => ['nullable', 'array'],
-            'tags.*'       => ['integer', 'exists:tags,id'],
+            'tags'              => ['nullable', 'array'],
+            'tags.*'            => ['integer', 'exists:tags,id'],
+            'cover_image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_cover_image' => ['sometimes', 'boolean'],
+            'seo_title'         => ['nullable', 'string', 'max:70'],
+            'seo_description'   => ['nullable', 'string', 'max:160'],
         ];
     }
 }
