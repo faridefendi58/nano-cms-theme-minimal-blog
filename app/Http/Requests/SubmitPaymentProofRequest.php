@@ -21,8 +21,7 @@ class SubmitPaymentProofRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:99999.99'],
-            'proof'  => [
+            'proof' => [
                 'required',
                 'file',
                 'mimes:jpg,jpeg,png,pdf',

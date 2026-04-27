@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\PaymentStatus;
+use App\Models\Membership;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -16,36 +17,33 @@ class PaymentService
     }
 
     /**
-     * Store the uploaded proof, create a pending membership, and record the payment.
+     * Store the uploaded proof and record a payment against an existing pending membership.
+     * Amount is sourced from the membership's plan price.
      *
      * @throws ValidationException
      */
-    public function submit(User $user, UploadedFile $proof, float $amount): Payment
+    public function submitForMembership(User $user, Membership $membership, UploadedFile $proof): Payment
     {
-        // Guard: block double-submission if a pending payment already exists.
-        $hasPending = $user->payments()->where('status', PaymentStatus::Pending)->exists();
-
-        if ($hasPending) {
+        if (!$membership->isPending()) {
             throw ValidationException::withMessages([
-                'proof' => 'You already have a payment awaiting review.',
+                'proof' => 'This membership order is no longer pending.',
             ]);
         }
 
-        // Guard: block submission if membership is already active.
-        if ($user->hasActiveMembership()) {
+        $hasPending = $membership->payments()->where('status', PaymentStatus::Pending)->exists();
+
+        if ($hasPending) {
             throw ValidationException::withMessages([
-                'proof' => 'Your membership is already active.',
+                'proof' => 'A payment proof is already awaiting review for this order.',
             ]);
         }
 
         $path = $this->storeProof($user, $proof);
 
-        $membership = $this->membershipService->createPending($user);
-
         return Payment::create([
             'user_id'       => $user->id,
             'membership_id' => $membership->id,
-            'amount'        => $amount,
+            'amount'        => $membership->plan !== null ? $membership->plan->price : '0.00',
             'proof'         => $path,
             'status'        => PaymentStatus::Pending,
         ]);

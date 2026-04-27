@@ -6,31 +6,43 @@ use App\Enums\MembershipStatus;
 use App\Enums\Role;
 use App\Enums\SubscriptionStatus;
 use App\Models\Membership;
+use App\Models\Plan;
 use App\Models\User;
 
 class MembershipService
 {
-    private const MEMBERSHIP_DAYS = 30;
+    private const DEFAULT_DAYS = 30;
 
     /**
-     * Create a new pending membership record for the user.
+     * Create a new pending membership for the user on the given plan,
+     * and generate a unique invoice number.
      */
-    public function createPending(User $user): Membership
+    public function createPending(User $user, Plan $plan): Membership
     {
-        return Membership::create([
+        $membership = Membership::create([
             'user_id' => $user->id,
+            'plan_id' => $plan->id,
             'status'  => SubscriptionStatus::Pending,
         ]);
+
+        $membership->update([
+            'invoice_number' => sprintf('TM-%s-%05d', now()->format('Ymd'), $membership->id),
+        ]);
+
+        $membership->refresh();
+
+        return $membership;
     }
 
     /**
-     * Activate a membership: set dates, update the user's cached status,
-     * and promote guests to the member role automatically.
+     * Activate a membership: set dates using the linked plan duration,
+     * update the user's cached status, and promote guests to member role.
      */
     public function activate(Membership $membership): void
     {
+        $days  = $membership->plan !== null ? $membership->plan->duration_days : self::DEFAULT_DAYS;
         $start = now()->toDateString();
-        $end   = now()->addDays(self::MEMBERSHIP_DAYS)->toDateString();
+        $end   = now()->addDays($days)->toDateString();
 
         $membership->update([
             'status'     => SubscriptionStatus::Active,

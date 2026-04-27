@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\MembershipController;
@@ -68,6 +69,15 @@ Route::middleware('auth')->prefix('membership')->name('membership.')->group(func
     Route::get('/', [MembershipController::class, 'show'])->name('show');
     Route::get('/upload', [MembershipController::class, 'create'])->name('create');
     Route::post('/upload', [MembershipController::class, 'store'])->name('store');
+
+    // Plan-based order flow
+    Route::get('/plans', [MembershipController::class, 'plans'])->name('plans');
+    Route::get('/plans/{plan:slug}/order', [MembershipController::class, 'order'])->name('order');
+    Route::post('/plans/{plan:slug}/order', [MembershipController::class, 'placeOrder'])->name('placeOrder');
+    Route::get('/invoice/{membership}', [MembershipController::class, 'invoice'])->name('invoice');
+    Route::post('/invoice/{membership}/proof', [MembershipController::class, 'submitProof'])
+        ->name('submitProof')
+        ->middleware('throttle:5,1');
 });
 
 // ---------------------------------------------------------------------------
@@ -99,6 +109,15 @@ Route::middleware(['auth', 'role:admin'])
             ->name('payments.approve');
         Route::patch('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])
             ->name('payments.reject');
+
+        // Plans
+        Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
+        Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
+        Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
+        Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
+        Route::patch('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
+        Route::delete('/plans/{plan}', [AdminPlanController::class, 'destroy'])->name('plans.destroy');
+        Route::patch('/plans/{plan}/toggle', [AdminPlanController::class, 'toggle'])->name('plans.toggle');
     });
 
 // ---------------------------------------------------------------------------

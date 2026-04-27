@@ -46,6 +46,10 @@
             <x-admin.nav-item :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')" icon="payment">
                 Payments
             </x-admin.nav-item>
+
+            <x-admin.nav-item :href="route('admin.plans.index')" :active="request()->routeIs('admin.plans.*')" icon="plan">
+                Plans
+            </x-admin.nav-item>
         </nav>
 
         {{-- User footer --}}
