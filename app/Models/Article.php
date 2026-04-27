@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ArticleStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property int                             $id
+ * @property int                             $author_id
+ * @property string                          $title
+ * @property string                          $slug
+ * @property string                          $content
+ * @property string|null                     $excerpt
+ * @property bool                            $is_premium
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property \Illuminate\Support\Carbon      $created_at
+ * @property \Illuminate\Support\Carbon      $updated_at
+ * @property-read User                       $author
+ */
+class Article extends Model
+{
+    /** @use HasFactory<\Database\Factories\ArticleFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'author_id',
+        'title',
+        'slug',
+        'content',
+        'excerpt',
+        'is_premium',
+        'status',
+        'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_premium'   => 'boolean',
+            'status'       => ArticleStatus::class,
+            'published_at' => 'datetime',
+        ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Relationships
+    // -------------------------------------------------------------------------
+
+    /** @return BelongsTo<User, $this> */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    // -------------------------------------------------------------------------
+    // Scopes
+    // -------------------------------------------------------------------------
+
+    /** Only articles that are published and visible to the public.
+     * @param Builder<self> $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', ArticleStatus::Published)
+              ->whereNotNull('published_at')
+              ->where('published_at', '<=', now());
+    }
+
+    /** Only free (non-premium) articles.
+     * @param Builder<self> $query
+     */
+    public function scopeFree(Builder $query): void
+    {
+        $query->where('is_premium', false);
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    public function isPublished(): bool
+    {
+        return $this->status === ArticleStatus::Published;
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === ArticleStatus::Draft;
+    }
+}

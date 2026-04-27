@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+    /* Grid background helpers used in hero sections */
+    .bg-grid-light {
+        background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+        background-size: 64px 64px;
+    }
+    .bg-grid-dark {
+        background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+        background-size: 64px 64px;
+    }
+
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+/* Scrolled-nav theme-aware backgrounds */
+@layer components {
+    .nav-scrolled {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    html.dark .nav-scrolled  { background: rgba(3,7,18,0.95);  box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+    html:not(.dark) .nav-scrolled { background: rgba(255,255,255,0.95); box-shadow: 0 1px 12px rgba(0,0,0,0.08); }
+}
+
+/* Dark-mode pagination overrides for Laravel's default paginator */
+@layer components {
+    nav[aria-label="Pagination Navigation"] span,
+    nav[aria-label="Pagination Navigation"] a {
+        @apply !bg-transparent !border-white/10 !text-gray-400;
+    }
+    nav[aria-label="Pagination Navigation"] a:hover {
+        @apply !bg-white/5 !text-white !border-white/20;
+    }
+    nav[aria-label="Pagination Navigation"] [aria-current="page"] span {
+        @apply !bg-amber-500 !border-amber-500 !text-gray-950;
+    }
+}

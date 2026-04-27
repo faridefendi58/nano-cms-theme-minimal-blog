@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /membership/
+Disallow: /profile
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+Disallow: /password/
+Disallow: /email/
+
+Allow: /articles
+
+Sitemap: /sitemap.xml

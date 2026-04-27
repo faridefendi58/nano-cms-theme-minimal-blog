@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<ruleset name="Trader">
+    <description>PSR-12 + Laravel conventions</description>
+
+    <file>app</file>
+    <file>config</file>
+    <file>database</file>
+    <file>routes</file>
+    <file>tests</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/storage/*</exclude-pattern>
+    <exclude-pattern>*/bootstrap/cache/*</exclude-pattern>
+
+    <!-- PSR-12 base standard -->
+    <rule ref="PSR12"/>
+
+    <!-- Enforce lowercase PHP keywords -->
+    <rule ref="Generic.PHP.LowerCaseKeyword"/>
+
+    <!--
+        Laravel test methods use snake_case by convention (e.g. test_user_can_login).
+        PHPUnit supports both camelCase and the test_ prefix, so we exclude
+        the CamelCaps check for the tests directory only.
+    -->
+    <rule ref="PSR1.Methods.CamelCapsMethodName">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+
+    <arg name="colors"/>
+    <arg name="parallel" value="8"/>
+    <arg value="sp"/>
+</ruleset>
