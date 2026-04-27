@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="font-sans antialiased bg-gray-100">
 
@@ -30,26 +31,53 @@
         </div>
 
         {{-- Nav --}}
-        <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-1">
-            <x-admin.nav-item :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" icon="chart">
-                Dashboard
-            </x-admin.nav-item>
+        <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-6">
 
-            <x-admin.nav-item :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" icon="users">
-                Users
-            </x-admin.nav-item>
+            {{-- Overview --}}
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Overview</p>
+                <x-admin.nav-item :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" icon="chart">
+                    Dashboard
+                </x-admin.nav-item>
+            </div>
 
-            <x-admin.nav-item :href="route('admin.articles.index')" :active="request()->routeIs('admin.articles.*')" icon="document">
-                Articles
-            </x-admin.nav-item>
+            {{-- Content --}}
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Content</p>
+                <x-admin.nav-item :href="route('admin.articles.index')" :active="request()->routeIs('admin.articles.*')" icon="article">
+                    Articles
+                </x-admin.nav-item>
+                @if (Auth::user()->isAdmin())
+                <x-admin.nav-item :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')" icon="folder">
+                    Categories
+                </x-admin.nav-item>
+                <x-admin.nav-item :href="route('admin.tags.index')" :active="request()->routeIs('admin.tags.*')" icon="tag">
+                    Tags
+                </x-admin.nav-item>
+                @endif
+            </div>
 
-            <x-admin.nav-item :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')" icon="payment">
-                Payments
-            </x-admin.nav-item>
+            {{-- Members --}}
+            @if (Auth::user()->isAdmin())
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Members</p>
+                <x-admin.nav-item :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" icon="users">
+                    Users
+                </x-admin.nav-item>
+                <x-admin.nav-item :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')" icon="payment">
+                    Payments
+                </x-admin.nav-item>
+            </div>
 
-            <x-admin.nav-item :href="route('admin.plans.index')" :active="request()->routeIs('admin.plans.*')" icon="plan">
-                Plans
-            </x-admin.nav-item>
+            {{-- Configuration --}}
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Configuration</p>
+                <x-admin.nav-item :href="route('admin.plans.index')" :active="request()->routeIs('admin.plans.*')" icon="plan">
+                    Plans
+                </x-admin.nav-item>
+            </div>
+            @endif
+
         </nav>
 
         {{-- User footer --}}
@@ -169,5 +197,6 @@
         };
     }
 </script>
+@stack('scripts')
 </body>
 </html>

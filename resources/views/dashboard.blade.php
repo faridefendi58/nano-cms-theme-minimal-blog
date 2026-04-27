@@ -158,7 +158,7 @@
                         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Admin Panel</span>
                     </a>
                 @elseif (auth()->user()->isAuthor())
-                    <a href="{{ route('articles.create') }}"
+                    <a href="{{ route('admin.articles.create') }}"
                        class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 p-5 text-center hover:border-orange-500/40 dark:hover:border-orange-500/30 hover:shadow-md hover:shadow-orange-500/5 transition-all">
                         <div class="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:bg-orange-500/20 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

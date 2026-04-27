@@ -27,6 +27,9 @@ class StoreArticleRequest extends FormRequest
             'is_premium'   => ['required', 'boolean'],
             'status'       => ['required', 'in:draft,published'],
             'published_at' => ['nullable', 'date'],
+            'category_id'  => ['nullable', 'integer', 'exists:categories,id'],
+            'tags'         => ['nullable', 'array'],
+            'tags.*'       => ['integer', 'exists:tags,id'],
         ];
     }
 }

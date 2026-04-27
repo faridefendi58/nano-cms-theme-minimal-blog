@@ -18,9 +18,11 @@ class ArticleService
      * - Guests   → published + free only
      * - Members+ → all published
      * - Authors/Admins acting in management context use listForAuthor / listAll
+     *
+     * @param  array<string, string>          $filters
+     * @return LengthAwarePaginator<int, Article>
      */
-    /** @return LengthAwarePaginator<int, Article> */
-    public function listPublic(?User $viewer): LengthAwarePaginator
+    public function listPublic(?User $viewer, array $filters = []): LengthAwarePaginator
     {
         $query = Article::query()->published()->latest('published_at');
 
@@ -28,7 +30,21 @@ class ArticleService
             $query->free();
         }
 
-        return $query->with('author:id,name')->paginate(self::PER_PAGE);
+        if (! empty($filters['category'])) {
+            $query->whereHas(
+                'category',
+                fn ($q) => $q->where('slug', $filters['category']),
+            );
+        }
+
+        if (! empty($filters['tag'])) {
+            $query->whereHas(
+                'tags',
+                fn ($q) => $q->where('slug', $filters['tag']),
+            );
+        }
+
+        return $query->with(['author:id,name', 'category', 'tags'])->paginate(self::PER_PAGE)->withQueryString();
     }
 
     /**
@@ -60,19 +76,29 @@ class ArticleService
      *
      * @param array{
      *     title:string,content:string,excerpt?:string,
-     *     is_premium:bool,status:string,published_at?:string
+     *     is_premium:bool,status:string,published_at?:string,
+     *     category_id?:int|null,tags?:array<int>
      * } $data
      */
     public function create(User $author, array $data): Article
     {
+        $tagIds            = $data['tags'] ?? [];
         $data['author_id'] = $author->id;
         $data['slug']      = $this->uniqueSlug($data['title']);
+
+        unset($data['tags']);
 
         if ($data['status'] === ArticleStatus::Published->value && empty($data['published_at'])) {
             $data['published_at'] = now();
         }
 
-        return Article::create($data);
+        $article = Article::create($data);
+
+        if (! empty($tagIds)) {
+            $article->tags()->sync($tagIds);
+        }
+
+        return $article;
     }
 
     /**
@@ -80,11 +106,16 @@ class ArticleService
      *
      * @param array{
      *     title?:string,content?:string,excerpt?:string,
-     *     is_premium?:bool,status?:string,published_at?:string
+     *     is_premium?:bool,status?:string,published_at?:string,
+     *     category_id?:int|null,tags?:array<int>
      * } $data
      */
     public function update(Article $article, array $data): Article
     {
+        $tagIds = $data['tags'] ?? null;
+
+        unset($data['tags']);
+
         if (isset($data['title'])) {
             $data['slug'] = $this->uniqueSlug($data['title'], $article->id);
         }
@@ -98,6 +129,10 @@ class ArticleService
         }
 
         $article->update($data);
+
+        if ($tagIds !== null) {
+            $article->tags()->sync($tagIds);
+        }
 
         return $article->refresh();
     }

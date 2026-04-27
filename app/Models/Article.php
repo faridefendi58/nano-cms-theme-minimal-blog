@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * @property int                             $id
  * @property int                             $author_id
+ * @property int|null                        $category_id
+ * @property-read Category|null             $category
  * @property string                          $title
  * @property string                          $slug
  * @property string                          $content
@@ -28,6 +31,7 @@ class Article extends Model
 
     protected $fillable = [
         'author_id',
+        'category_id',
         'title',
         'slug',
         'content',
@@ -54,6 +58,18 @@ class Article extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /** @return BelongsTo<Category, $this> */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
     }
 
     // -------------------------------------------------------------------------

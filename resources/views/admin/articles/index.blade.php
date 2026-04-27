@@ -33,7 +33,7 @@
             @endforeach
         </div>
 
-        <a href="{{ route('articles.create') }}"
+        <a href="{{ route('admin.articles.create') }}"
            class="ml-auto inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
             + New Article
         </a>
@@ -48,6 +48,7 @@
                     <tr>
                         <th class="px-6 py-3">Title</th>
                         <th class="px-6 py-3">Author</th>
+                        <th class="px-6 py-3">Category</th>
                         <th class="px-6 py-3">Status</th>
                         <th class="px-6 py-3">Access</th>
                         <th class="px-6 py-3">Published</th>
@@ -64,6 +65,7 @@
                                 </a>
                             </td>
                             <td class="px-6 py-4 text-gray-500">{{ $article->author->name }}</td>
+                            <td class="px-6 py-4 text-gray-500">{{ $article->category?->name ?? '—' }}</td>
                             <td class="px-6 py-4">
                                 <x-admin.badge :color="$article->isPublished() ? 'green' : 'gray'">
                                     {{ ucfirst($article->status->value) }}
@@ -94,7 +96,7 @@
                                         x-transition
                                         class="absolute right-0 z-10 mt-1 w-36 rounded-xl bg-white py-1 shadow-lg ring-1 ring-black/5"
                                     >
-                                        <a href="{{ route('articles.edit', $article) }}"
+                                        <a href="{{ route('admin.articles.edit', $article) }}"
                                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Edit</a>
                                         <a href="{{ route('articles.show', $article) }}"
                                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">View</a>

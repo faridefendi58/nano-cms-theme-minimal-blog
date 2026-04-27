@@ -48,7 +48,7 @@
                 {{ max(1, (int) ceil(str_word_count(strip_tags($article->content)) / 200)) }} min read
             </span>
             @can('update', $article)
-                <a href="{{ route('articles.edit', $article) }}"
+                <a href="{{ route('admin.articles.edit', $article) }}"
                    class="inline-flex items-center gap-1 ml-auto text-xs font-medium text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 border border-amber-200 dark:border-amber-500/30 px-3 py-1.5 rounded-lg transition-colors">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                     Edit Article
@@ -92,7 +92,7 @@
                                 prose-img:rounded-xl prose-img:shadow-md
                                 text-gray-700 dark:text-gray-300"
                          itemprop="articleBody">
-                        {!! nl2br(e($article->content)) !!}
+                        {!! $article->content !!}
                     </div>
                 </article>
 
@@ -112,7 +112,7 @@
                             Copy Link
                         </button>
                         @can('delete', $article)
-                            <form method="POST" action="{{ route('articles.destroy', $article) }}"
+                            <form method="POST" action="{{ route('admin.articles.destroy', $article) }}"
                                   x-data
                                   @submit.prevent="if(confirm('Delete this article?')) $el.submit()"
                                   class="ml-auto">
@@ -191,20 +191,34 @@
                             <dt class="text-gray-500 dark:text-gray-400">Author</dt>
                             <dd class="text-gray-700 dark:text-gray-300 font-medium">{{ $article->author->name }}</dd>
                         </div>
+                        @if ($article->category)
+                            <div class="flex items-center justify-between">
+                                <dt class="text-gray-500 dark:text-gray-400">Category</dt>
+                                <dd>
+                                    <a href="{{ route('articles.index', ['category' => $article->category->slug]) }}"
+                                       class="text-amber-600 dark:text-amber-400 hover:underline text-sm font-medium">
+                                        {{ $article->category->name }}
+                                    </a>
+                                </dd>
+                            </div>
+                        @endif
                     </dl>
                 </div>
 
-                {{-- Tags / topics (decorative – no DB tags yet) --}}
-                <div class="rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 shadow-sm p-6">
-                    <h3 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">Topics</h3>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach(['Trading', 'Forex', 'Risk Management', 'Market Analysis', 'Strategy'] as $tag)
-                            <span class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs font-medium border border-gray-200 dark:border-white/5 hover:border-amber-300 dark:hover:border-amber-500/30 hover:text-amber-700 dark:hover:text-amber-400 transition-colors cursor-default">
-                                {{ $tag }}
-                            </span>
-                        @endforeach
+                {{-- Tags / topics --}}
+                @if ($article->tags->isNotEmpty())
+                    <div class="rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 shadow-sm p-6">
+                        <h3 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">Topics</h3>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($article->tags as $tag)
+                                <a href="{{ route('articles.index', ['tag' => $tag->slug]) }}"
+                                   class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs font-medium border border-gray-200 dark:border-white/5 hover:border-amber-300 dark:hover:border-amber-500/30 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
+                                    #{{ $tag->name }}
+                                </a>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 {{-- Membership upsell (guests) --}}
                 @guest

@@ -13,13 +13,35 @@
                     </p>
                 </div>
                 @can('create', App\Models\Article::class)
-                    <a href="{{ route('articles.create') }}"
+                    <a href="{{ route('admin.articles.create') }}"
                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-gray-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 shadow-lg shadow-amber-500/20 transition-all text-sm flex-shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         New Article
                     </a>
                 @endcan
             </div>
+
+            {{-- Category filter links --}}
+            @if ($categories->isNotEmpty())
+                <div class="mt-6 flex flex-wrap items-center gap-2">
+                    <a href="{{ route('articles.index', array_filter(['tag' => request('tag')])) }}"
+                       @class([
+                           'px-3 py-1.5 rounded-full border text-xs font-medium transition-all',
+                           'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30' => ! request('category'),
+                           'text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:border-white/5 dark:hover:border-white/10 dark:hover:text-gray-200' => (bool) request('category'),
+                       ])
+                    >All Categories</a>
+                    @foreach ($categories as $cat)
+                        <a href="{{ route('articles.index', array_filter(['category' => $cat->slug, 'tag' => request('tag')])) }}"
+                           @class([
+                               'px-3 py-1.5 rounded-full border text-xs font-medium transition-all',
+                               'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30' => request('category') === $cat->slug,
+                               'text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:border-white/5 dark:hover:border-white/10 dark:hover:text-gray-200' => request('category') !== $cat->slug,
+                           ])
+                        >{{ $cat->name }}</a>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 
@@ -41,7 +63,7 @@
 
             {{-- Filter tabs --}}
             <div x-data="{ filter: 'all' }" class="mb-10">
-                <div class="flex items-center gap-2 flex-wrap mb-8">
+                <div class="flex items-center gap-2 flex-wrap mb-4">
                     <button @click="filter = 'all'"
                             :class="filter === 'all'
                                 ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30'
@@ -64,6 +86,27 @@
                         ★ Premium
                     </button>
                 </div>
+
+                {{-- Active tag/category filter notice --}}
+                @if (request('tag') || request('category'))
+                    <div class="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                        <span>Filtered by:</span>
+                        @if (request('category'))
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-medium">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/></svg>
+                                {{ $categories->firstWhere('slug', request('category'))?->name ?? request('category') }}
+                                <a href="{{ route('articles.index', array_filter(['tag' => request('tag')])) }}" class="ml-0.5 hover:text-amber-900 dark:hover:text-amber-200">✕</a>
+                            </span>
+                        @endif
+                        @if (request('tag'))
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-300 text-xs font-medium">
+                                #{{ $tags->firstWhere('slug', request('tag'))?->name ?? request('tag') }}
+                                <a href="{{ route('articles.index', array_filter(['category' => request('category')])) }}" class="ml-0.5 hover:text-gray-900 dark:hover:text-white">✕</a>
+                            </span>
+                        @endif
+                        <a href="{{ route('articles.index') }}" class="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 underline">Clear all</a>
+                    </div>
+                @endif
 
                 @if ($articles->isEmpty())
                     <div class="flex flex-col items-center justify-center py-24 text-center">
@@ -108,6 +151,18 @@
                                         <p class="flex-1 text-sm text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3">{{ $article->excerpt }}</p>
                                     @endif
 
+                                    {{-- Tags --}}
+                                    @if ($article->tags->isNotEmpty())
+                                        <div class="mt-4 flex flex-wrap gap-1.5">
+                                            @foreach ($article->tags as $tag)
+                                                <a href="{{ route('articles.index', array_filter(['tag' => $tag->slug, 'category' => request('category')])) }}"
+                                                   class="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-500/10 dark:hover:text-amber-400 border border-gray-200 dark:border-white/5 text-xs font-medium transition-colors">
+                                                    #{{ $tag->name }}
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
                                     <div class="mt-6 flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5">
                                         <div class="flex items-center gap-2">
                                             <span class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xs font-bold text-gray-950 flex-shrink-0">
@@ -117,7 +172,7 @@
                                         </div>
                                         <div class="flex items-center gap-3">
                                             @can('update', $article)
-                                                <a href="{{ route('articles.edit', $article) }}"
+                                                <a href="{{ route('admin.articles.edit', $article) }}"
                                                    class="text-xs text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">Edit</a>
                                             @endcan
                                             <a href="{{ route('articles.show', $article) }}"
