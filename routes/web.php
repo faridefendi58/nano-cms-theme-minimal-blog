@@ -25,7 +25,18 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    /** @var \App\Models\User $authUser */
+    $authUser = auth()->user();
+    $membership = $authUser->membership;
+    $recentArticles = \App\Models\Article::with('author')
+        ->where('status', ArticleStatus::Published)
+        ->whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->orderByDesc('published_at')
+        ->limit(6)
+        ->get();
+
+    return view('dashboard', compact('membership', 'recentArticles'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // ---------------------------------------------------------------------------

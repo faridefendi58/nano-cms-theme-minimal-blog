@@ -7,7 +7,7 @@
     <title>TraderMentor — Master the Markets</title>
     <meta name="description" content="Learn professional trading strategies from an expert mentor. Free and premium articles, live analysis, and a community of serious traders.">
     {{-- FOUC prevention: set dark class before CSS loads --}}
-    <script>(function(){if(localStorage.getItem('theme')!=='light'){document.documentElement.classList.add('dark');}})()</script>
+    <script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}})()</script>
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet"></noscript>

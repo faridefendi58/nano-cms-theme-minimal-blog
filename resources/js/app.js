@@ -11,7 +11,7 @@ window.Alpine = Alpine;
 Alpine.store('theme', {
     dark: true,
     init() {
-        this.dark = localStorage.getItem('theme') !== 'light';
+        this.dark = localStorage.getItem('theme') === 'dark';
         this.apply();
     },
     toggle() {
