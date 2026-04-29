@@ -17,6 +17,7 @@ class ThemeManagerTest extends TestCase
     public function activeReturnsNullThemeWhenActiveThemeConfigIsEmpty(): void
     {
         DB::table('themes')->update(['is_active' => false]);
+        DB::table('settings')->where('key', 'active_theme')->delete();
         config(['platform.active_theme' => '']);
 
         $manager = new ThemeManager();
@@ -28,6 +29,7 @@ class ThemeManagerTest extends TestCase
     public function activeReturnsNullThemeWhenConfiguredThemeClassDoesNotExist(): void
     {
         DB::table('themes')->update(['is_active' => false]);
+        DB::table('settings')->where('key', 'active_theme')->delete();
         config(['platform.active_theme' => 'nonexistent-theme']);
 
         $manager = new ThemeManager();

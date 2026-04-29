@@ -23,6 +23,7 @@ class UpdateSettingsRequest extends FormRequest
             'contact_email'    => ['nullable', 'email', 'max:255'],
             'items_per_page'   => ['required', 'integer', 'min:1', 'max:200'],
             'footer_text'      => ['nullable', 'string', 'max:255'],
+            'active_theme'     => ['required', 'string', 'max:100'],
         ];
     }
 }

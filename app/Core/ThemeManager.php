@@ -65,9 +65,11 @@ class ThemeManager
 
     /**
      * Return the active ThemeContract instance.
-     * Checks the themes DB table first (when available), then falls back to
-     * config/platform.php → PLATFORM_THEME env var.
-     * Falls back to a NullTheme (core views only) when no theme is configured.
+     * Priority:
+     *   1. settings table `active_theme` key  (admin-configurable)
+     *   2. themes table `is_active = true`     (legacy / backward-compat)
+     *   3. config/env PLATFORM_THEME           (developer bootstrap fallback)
+     *   4. NullTheme                           (no theme at all)
      */
     public function active(): ThemeContract
     {
@@ -75,17 +77,23 @@ class ThemeManager
             return $this->resolved;
         }
 
-        // Prefer the DB-stored active theme over the env var so the admin UI
-        // can switch themes without editing .env.
         $slug = '';
 
-        if (Schema::hasTable('themes')) {
+        // 1. Settings table — admin-configurable source of truth.
+        if (Schema::hasTable('settings')) {
+            $slug = (string) DB::table('settings')
+                ->where('key', 'active_theme')
+                ->value('value');
+        }
+
+        // 2. Themes table — legacy fallback (kept in sync by ThemeController).
+        if ($slug === '' && Schema::hasTable('themes')) {
             $slug = (string) DB::table('themes')
                 ->where('is_active', true)
                 ->value('slug');
         }
 
-        // Fall back to the env-configured theme when the DB has no active record.
+        // 3. Env / config — developer bootstrap fallback.
         if ($slug === '') {
             $slug = (string) config('platform.active_theme', '');
         }

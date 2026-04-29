@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Contracts\ThemeContract;
 use App\Core\ThemeManager;
 use App\Http\Controllers\Controller;
+use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +14,10 @@ use Illuminate\View\View;
 
 class ThemeController extends Controller
 {
-    public function __construct(private readonly ThemeManager $manager)
-    {
+    public function __construct(
+        private readonly ThemeManager $manager,
+        private readonly SettingsService $settings,
+    ) {
     }
 
     public function index(): View
@@ -55,6 +58,9 @@ class ThemeController extends Controller
         );
 
         $this->manager->activate($slug);
+
+        // Keep the settings table in sync so the Settings page reflects the change.
+        $this->settings->set('active_theme', $slug);
 
         // Clear compiled views so the new theme's paths take effect immediately.
         Artisan::call('view:clear');

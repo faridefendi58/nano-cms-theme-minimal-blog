@@ -179,6 +179,47 @@
             </div>
         </div>
 
+        {{-- ── Appearance ───────────────────────────────────────────────── --}}
+        <div class="overflow-hidden rounded-2xl bg-white shadow">
+            <div class="border-b border-gray-100 px-6 py-4">
+                <h3 class="text-sm font-semibold text-gray-900">Appearance</h3>
+                <p class="text-xs text-gray-400 mt-0.5">
+                    Choose which theme is displayed to visitors.
+                    Use the <a href="{{ route('admin.themes.index') }}" class="text-indigo-600 hover:underline">Themes page</a> for detailed theme info.
+                </p>
+            </div>
+            <div class="px-6">
+                <div class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-3 sm:gap-6">
+                    <div>
+                        <label for="active_theme" class="block text-sm font-medium text-gray-700">Active Theme</label>
+                        <p class="mt-0.5 text-xs text-gray-400">The theme applied to the public-facing site.</p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <select
+                            id="active_theme"
+                            name="active_theme"
+                            class="block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400 @error('active_theme') border-red-400 @enderror"
+                        >
+                            @foreach ($allThemes as $theme)
+                                <option
+                                    value="{{ $theme->slug() }}"
+                                    @selected(old('active_theme', $activeSlug) === $theme->slug())
+                                >
+                                    {{ $theme->name() }} ({{ $theme->slug() }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('active_theme')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                        @if ($allThemes->isEmpty())
+                            <p class="mt-1 text-xs text-amber-600">No themes discovered in the <code>themes/</code> directory.</p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- Submit --}}
         <div class="flex justify-end">
             <button
