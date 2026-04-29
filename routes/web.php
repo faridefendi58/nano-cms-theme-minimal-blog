@@ -24,7 +24,7 @@ Route::get('/', function () {
         : collect();
 
     return view('welcome', compact('latestArticles'));
-});
+})->name('home');
 
 Route::get('/dashboard', function () {
     /** @var \App\Models\User $authUser */

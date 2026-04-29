@@ -135,9 +135,9 @@
 
             {{-- Right: notifications placeholder + user dropdown --}}
             <div class="flex items-center gap-3">
-                <a href="{{ route('admin.dashboard') }}"
+                <a href="{{ route('home') }}" target="_blank"
                    class="hidden rounded-lg px-3 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 sm:block">
-                    ← Back to site
+                    ← Visit site
                 </a>
 
                 {{-- User dropdown --}}

@@ -24,20 +24,23 @@
                        class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->is('/') ? 'text-amber-500 dark:text-amber-400' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5' }}">
                         Home
                     </a>
-                    @if (Route::has('articles.index'))
-                    <a href="{{ route('articles.index') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('articles.*') ? 'text-amber-500 dark:text-amber-400' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5' }}">
-                        Articles
-                    </a>
-                    @endif
-                    @auth
-                        @if (Route::has('membership.show'))
-                        <a href="{{ route('membership.show') }}"
-                           class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('membership.*') ? 'text-amber-500 dark:text-amber-400' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5' }}">
-                            Membership
-                        </a>
-                        @endif
-                    @endauth
+                    @foreach (app(\App\Core\PluginManager::class)->active() as $plugin)
+                        @foreach ($plugin->navMenu() as $item)
+                            @if (empty($item['authOnly']))
+                            <a href="{{ route($item['route']) }}"
+                               class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs($item['pattern']) ? 'text-amber-500 dark:text-amber-400' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5' }}">
+                                {{ $item['label'] }}
+                            </a>
+                            @else
+                                @auth
+                                <a href="{{ route($item['route']) }}"
+                                   class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs($item['pattern']) ? 'text-amber-500 dark:text-amber-400' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5' }}">
+                                    {{ $item['label'] }}
+                                </a>
+                                @endauth
+                            @endif
+                        @endforeach
+                    @endforeach
                 </div>
             </div>
 
@@ -133,14 +136,17 @@
          class="hidden sm:hidden bg-white/95 dark:bg-gray-950/95 backdrop-blur border-t border-gray-200 dark:border-white/5">
         <div class="pt-2 pb-3 space-y-1 px-4">
             <a href="{{ url('/') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Home</a>
-            @if (Route::has('articles.index'))
-            <a href="{{ route('articles.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Articles</a>
-            @endif
-            @auth
-                @if (Route::has('membership.show'))
-                <a href="{{ route('membership.show') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Membership</a>
-                @endif
-            @endauth
+            @foreach (app(\App\Core\PluginManager::class)->active() as $plugin)
+                @foreach ($plugin->navMenu() as $item)
+                    @if (empty($item['authOnly']))
+                    <a href="{{ route($item['route']) }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">{{ $item['label'] }}</a>
+                    @else
+                        @auth
+                        <a href="{{ route($item['route']) }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">{{ $item['label'] }}</a>
+                        @endauth
+                    @endif
+                @endforeach
+            @endforeach
         </div>
 
         <div class="pt-4 pb-3 border-t border-gray-200 dark:border-white/5">

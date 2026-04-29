@@ -83,4 +83,14 @@ class Plugin implements PluginContract
             ],
         ];
     }
+
+    /**
+     * @return array<int, array{label: string, route: string, pattern: string, authOnly?: bool}>
+     */
+    public function navMenu(): array
+    {
+        return [
+            ['label' => 'Membership', 'route' => 'membership.show', 'pattern' => 'membership.*', 'authOnly' => true],
+        ];
+    }
 }

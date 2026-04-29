@@ -63,4 +63,17 @@ interface PluginContract
      * }>
      */
     public function adminMenu(): array;
+
+    /**
+     * Frontend navigation items contributed by this plugin.
+     *
+     * Each item has:
+     *   'label'    => string — link text
+     *   'route'    => string — named route for href
+     *   'pattern'  => string — routeIs() pattern for active state
+     *   'authOnly' => bool   — (optional, default false) only show when authenticated
+     *
+     * @return array<int, array{label: string, route: string, pattern: string, authOnly?: bool}>
+     */
+    public function navMenu(): array;
 }
