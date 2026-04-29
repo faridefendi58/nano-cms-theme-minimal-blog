@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Article;
 use Illuminate\Http\Response;
+use Plugins\Blog\Models\Article;
 
 class SitemapController extends Controller
 {

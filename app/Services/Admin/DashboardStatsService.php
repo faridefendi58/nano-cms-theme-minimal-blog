@@ -2,13 +2,13 @@
 
 namespace App\Services\Admin;
 
-use App\Enums\ArticleStatus;
-use App\Enums\PaymentStatus;
-use App\Enums\SubscriptionStatus;
-use App\Models\Article;
-use App\Models\Membership;
-use App\Models\Payment;
 use App\Models\User;
+use Plugins\Blog\Enums\ArticleStatus;
+use Plugins\Blog\Models\Article;
+use Plugins\Membership\Enums\PaymentStatus;
+use Plugins\Membership\Enums\SubscriptionStatus;
+use Plugins\Membership\Models\Membership;
+use Plugins\Membership\Models\Payment;
 
 class DashboardStatsService
 {

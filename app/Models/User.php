@@ -7,14 +7,19 @@ use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
  * @property Role             $role
  * @property MembershipStatus $membership_status
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Plugins\Blog\Models\Article> $articles
+ * @property-read \Plugins\Membership\Models\Membership|null $membership
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Plugins\Membership\Models\Membership> $memberships
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Plugins\Membership\Models\Payment> $payments
+ * @method \Illuminate\Database\Eloquent\Relations\HasOne<\Plugins\Membership\Models\Membership,$this> membership()
+ * @method \Illuminate\Database\Eloquent\Relations\HasMany<\Plugins\Membership\Models\Membership,$this> memberships()
+ * @method \Illuminate\Database\Eloquent\Relations\HasMany<\Plugins\Membership\Models\Payment,$this> payments()
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -93,28 +98,10 @@ class User extends Authenticatable implements MustVerifyEmail
     // Relationships
     // ---------------------------------------------------------------------------
 
-    /** @return HasMany<Article, $this> */
-    public function articles(): HasMany
-    {
-        return $this->hasMany(Article::class, 'author_id');
-    }
+    // articles() is dynamically registered by the Blog plugin via
+    // User::resolveRelationUsing() in Plugins\Blog\Plugin::boot().
 
-    /** Latest membership record (any status). */
-    /** @return HasOne<Membership, $this> */
-    public function membership(): HasOne
-    {
-        return $this->hasOne(Membership::class)->latestOfMany();
-    }
-
-    /** @return HasMany<Membership, $this> */
-    public function memberships(): HasMany
-    {
-        return $this->hasMany(Membership::class);
-    }
-
-    /** @return HasMany<Payment, $this> */
-    public function payments(): HasMany
-    {
-        return $this->hasMany(Payment::class);
-    }
+    // membership(), memberships(), and payments() are dynamically registered by
+    // the Membership plugin via User::resolveRelationUsing() in
+    // Plugins\Membership\Plugin::boot().
 }

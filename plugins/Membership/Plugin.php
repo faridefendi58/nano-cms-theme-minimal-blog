@@ -1,0 +1,69 @@
+<?php
+
+namespace Plugins\Membership;
+
+use App\Core\Contracts\PluginContract;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Plugins\Membership\Models\Membership;
+use Plugins\Membership\Models\Payment;
+
+class Plugin implements PluginContract
+{
+    public function slug(): string
+    {
+        return 'membership';
+    }
+
+    public function name(): string
+    {
+        return 'Membership';
+    }
+
+    public function version(): string
+    {
+        return '1.0.0';
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function install(): void
+    {
+        // Migrations live in database/migrations/ (existing files are not re-run).
+        // Future membership-only migrations go in plugins/Membership/Database/Migrations/.
+    }
+
+    public function boot(): void
+    {
+        // Register plugin routes
+        Route::middleware('web')->group(plugins_path('Membership/routes/web.php'));
+
+        // Register view namespace — views/membership/show → membership::show
+        View::addNamespace('membership', plugins_path('Membership/resources/views'));
+
+        // Register dynamic User relationships so core User has no plugin imports
+        User::resolveRelationUsing(
+            'membership',
+            fn (User $user) => $user->hasOne(Membership::class)->latestOfMany(),
+        );
+
+        User::resolveRelationUsing(
+            'memberships',
+            fn (User $user) => $user->hasMany(Membership::class),
+        );
+
+        User::resolveRelationUsing(
+            'payments',
+            fn (User $user) => $user->hasMany(Payment::class),
+        );
+    }
+
+    public function deactivate(): void {}
+}

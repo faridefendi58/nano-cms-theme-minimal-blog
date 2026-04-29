@@ -1,0 +1,61 @@
+<?php
+
+namespace Plugins\Blog;
+
+use App\Core\Contracts\PluginContract;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Plugins\Blog\Models\Article;
+use Plugins\Blog\Policies\ArticlePolicy;
+
+class Plugin implements PluginContract
+{
+    public function name(): string
+    {
+        return 'Blog';
+    }
+
+    public function slug(): string
+    {
+        return 'blog';
+    }
+
+    public function version(): string
+    {
+        return '1.0.0';
+    }
+
+    public function install(): void
+    {
+        // Migrations live in database/migrations/ (existing files are not re-run).
+        // Future blog-only migrations go in plugins/Blog/database/migrations/.
+    }
+
+    /**
+     * Called on every request while the plugin is active.
+     * Registers routes, view namespace, policy, and dynamic User relationship.
+     */
+    public function boot(): void
+    {
+        View::addNamespace('blog', plugins_path('Blog/resources/views'));
+
+        Route::middleware('web')->group(plugins_path('Blog/routes/web.php'));
+
+        Gate::policy(Article::class, ArticlePolicy::class);
+
+        User::resolveRelationUsing(
+            'articles',
+            fn (User $model) => $model->hasMany(Article::class, 'author_id'),
+        );
+    }
+
+    public function deactivate(): void {}
+
+    /** @return array<string> */
+    public function requires(): array
+    {
+        return [];
+    }
+}

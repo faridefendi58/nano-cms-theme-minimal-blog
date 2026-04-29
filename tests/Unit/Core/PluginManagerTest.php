@@ -6,6 +6,7 @@ use App\Core\PluginManager;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Plugins\Blog\Plugin as BlogPlugin;
 use Tests\TestCase;
 
 class PluginManagerTest extends TestCase
@@ -13,15 +14,16 @@ class PluginManagerTest extends TestCase
     use DatabaseTransactions;
 
     #[Test]
-    public function discoverReturnsEmptyCollectionWhenPluginsDirIsAbsent(): void
+    public function discoverFindsBlogPlugin(): void
     {
-        if (is_dir(base_path('plugins'))) {
-            $this->markTestSkipped('plugins/ directory exists — Phase 2+ covers this.');
-        }
-
         $manager = new PluginManager();
 
-        $this->assertTrue($manager->discover()->isEmpty());
+        $plugins = $manager->discover();
+
+        $this->assertFalse($plugins->isEmpty());
+        $this->assertTrue(
+            $plugins->contains(fn ($p) => $p->slug() === 'blog'),
+        );
     }
 
     #[Test]
@@ -36,55 +38,62 @@ class PluginManagerTest extends TestCase
     }
 
     #[Test]
-    public function activeReturnsEmptyCollectionWhenTableHasNoRecords(): void
+    public function activeReturnsBlogWhenPluginIsSeededAndActive(): void
     {
         $manager = new PluginManager();
 
-        $this->assertTrue($manager->active()->isEmpty());
+        $active = $manager->active();
+
+        $this->assertFalse($active->isEmpty());
+        $this->assertTrue(
+            $active->contains(fn ($p) => $p->slug() === 'blog'),
+        );
     }
 
     #[Test]
-    public function activeReturnsEmptyCollectionWhenDbRecordExistsButNoPluginClassIsDiscovered(): void
+    public function activeExcludesBlogWhenMarkedInactive(): void
     {
-        DB::table('plugins')->insert([
-            'slug'         => 'blog',
-            'name'         => 'Blog',
-            'version'      => '1.0.0',
-            'is_active'    => true,
-            'installed_at' => now(),
-            'created_at'   => now(),
-            'updated_at'   => now(),
-        ]);
+        DB::table('plugins')->where('slug', 'blog')->update(['is_active' => false]);
 
         $manager = new PluginManager();
 
-        // No Plugin.php files exist, so discover() finds nothing.
-        // active() must therefore return empty regardless of the DB record.
-        $this->assertTrue($manager->active()->isEmpty());
+        $this->assertFalse(
+            $manager->active()->contains(fn ($p) => $p->slug() === 'blog'),
+        );
     }
 
     #[Test]
-    public function activeReturnsEmptyCollectionWhenDbRecordIsInactive(): void
+    public function activeExcludesPluginsNotPresentInDatabase(): void
     {
-        DB::table('plugins')->insert([
-            'slug'         => 'membership',
-            'name'         => 'Membership',
-            'version'      => '1.0.0',
-            'is_active'    => false,
-            'installed_at' => now(),
-            'created_at'   => now(),
-            'updated_at'   => now(),
-        ]);
+        // Remove blog from DB so the discovered plugin has no DB record.
+        DB::table('plugins')->where('slug', 'blog')->delete();
 
         $manager = new PluginManager();
 
-        $this->assertTrue($manager->active()->isEmpty());
+        $this->assertFalse(
+            $manager->active()->contains(fn ($p) => $p->slug() === 'blog'),
+        );
+    }
+
+    #[Test]
+    public function discoverReturnsBlogPluginInstance(): void
+    {
+        $manager = new PluginManager();
+
+        $plugin = $manager->discover()->first(fn ($p) => $p->slug() === 'blog');
+
+        $this->assertInstanceOf(BlogPlugin::class, $plugin);
+        $this->assertSame('Blog', $plugin->name());
+        $this->assertSame('1.0.0', $plugin->version());
+        $this->assertSame([], $plugin->requires());
     }
 
     #[Test]
     public function bootAllCompletesWithoutExceptionWhenNoPluginsAreActive(): void
     {
         $this->expectNotToPerformAssertions();
+
+        DB::table('plugins')->update(['is_active' => false]);
 
         (new PluginManager())->bootAll();
     }

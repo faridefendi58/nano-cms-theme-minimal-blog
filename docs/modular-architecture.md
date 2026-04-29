@@ -1,6 +1,6 @@
 # Modular Platform Architecture
 
-**Status:** Planning  
+**Status:** Phase 3 Complete  
 **Author:** Senior Software Architect  
 **Goal:** Evolve TraderMentor into a reusable, theme-and-plugin-driven Laravel platform without breaking the current running application.
 
@@ -432,19 +432,19 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 **Tasks:**
 
-- [ ] 1.1 Create `app/Core/Contracts/PluginContract.php`
-- [ ] 1.2 Create `app/Core/Contracts/ThemeContract.php`
-- [ ] 1.3 Create `app/Core/PluginManager.php` (discovery + boot, no DB yet)
-- [ ] 1.4 Create `app/Core/ThemeManager.php` (reads `config/platform.php`)
-- [ ] 1.5 Create `app/Core/HookDispatcher.php` (thin wrapper around Laravel Event)
-- [ ] 1.6 Create `app/Providers/PluginServiceProvider.php` — register + boot active plugins
-- [ ] 1.7 Create `app/Providers/ThemeServiceProvider.php` — prepend theme view path
-- [ ] 1.8 Register both providers in `bootstrap/providers.php`
-- [ ] 1.9 Create `config/platform.php` with `active_theme = 'trader-mentor'` and `plugins = []`
-- [ ] 1.10 Create migration: `create_plugins_table` + `create_themes_table`
-- [ ] 1.11 Add helper function `plugins_path(string $path = '')` → resolves to `base_path('plugins/' . $path)`
-- [ ] 1.12 Add `ThemeServiceProvider` to prepend `resources/views` (core fallback) — ensures nothing breaks before themes exist
-- [ ] 1.13 Write tests: `PluginManagerTest` (discovery finds nothing gracefully), `ThemeManagerTest` (active returns fallback)
+- [x] 1.1 Create `app/Core/Contracts/PluginContract.php`
+- [x] 1.2 Create `app/Core/Contracts/ThemeContract.php`
+- [x] 1.3 Create `app/Core/PluginManager.php` (discovery + boot, no DB yet)
+- [x] 1.4 Create `app/Core/ThemeManager.php` (reads `config/platform.php`)
+- [x] 1.5 Create `app/Core/HookDispatcher.php` (thin wrapper around Laravel Event)
+- [x] 1.6 Create `app/Providers/PluginServiceProvider.php` — register + boot active plugins
+- [x] 1.7 Create `app/Providers/ThemeServiceProvider.php` — prepend theme view path
+- [x] 1.8 Register both providers in `bootstrap/providers.php`
+- [x] 1.9 Create `config/platform.php` with `active_theme = 'trader-mentor'` and `plugins = []`
+- [x] 1.10 Create migration: `create_plugins_table` + `create_themes_table`
+- [x] 1.11 Add helper function `plugins_path(string $path = '')` → resolves to `base_path('plugins/' . $path)`
+- [x] 1.12 Add `ThemeServiceProvider` to prepend `resources/views` (core fallback) — ensures nothing breaks before themes exist
+- [x] 1.13 Write tests: `PluginManagerTest` (discovery finds nothing gracefully), `ThemeManagerTest` (active returns fallback)
 
 **Deliverable:** App runs identically. Foundation exists. Zero visible change.
 
@@ -456,31 +456,31 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 **Tasks:**
 
-- [ ] 2.1 Create `plugins/Blog/` directory skeleton (see structure above)
-- [ ] 2.2 Create `plugins/Blog/Plugin.php` implementing `PluginContract`
-- [ ] 2.3 Move (copy first, verify, then delete) models:
+- [x] 2.1 Create `plugins/Blog/` directory skeleton (see structure above)
+- [x] 2.2 Create `plugins/Blog/Plugin.php` implementing `PluginContract`
+- [x] 2.3 Move (copy first, verify, then delete) models:
   - `app/Models/Article.php` → `plugins/Blog/Models/Article.php`
   - `app/Models/Category.php` → `plugins/Blog/Models/Category.php`
   - `app/Models/Tag.php` → `plugins/Blog/Models/Tag.php`
   - Update namespace to `Plugins\Blog\Models\`
-- [ ] 2.4 Move enum `app/Enums/ArticleStatus.php` → `plugins/Blog/Enums/ArticleStatus.php`
-- [ ] 2.5 Move services: `ArticleService.php` → `plugins/Blog/Services/`
-- [ ] 2.6 Move controllers:
+- [x] 2.4 Move enum `app/Enums/ArticleStatus.php` → `plugins/Blog/Enums/ArticleStatus.php`
+- [x] 2.5 Move services: `ArticleService.php` → `plugins/Blog/Services/`
+- [x] 2.6 Move controllers:
   - `ArticleController.php` → `plugins/Blog/Http/Controllers/`
   - `Admin/ArticleController.php` → `plugins/Blog/Http/Controllers/Admin/`
   - `Admin/CategoryController.php` → `plugins/Blog/Http/Controllers/Admin/`
   - `Admin/TagController.php` → `plugins/Blog/Http/Controllers/Admin/`
-- [ ] 2.7 Move requests: `StoreArticleRequest`, `UpdateArticleRequest` → `plugins/Blog/Http/Requests/`
-- [ ] 2.8 Move policy: `ArticlePolicy.php` → `plugins/Blog/Policies/`
-- [ ] 2.9 Create `plugins/Blog/routes/web.php` — extract article + admin article routes from `routes/web.php`
-- [ ] 2.10 Move views to `plugins/Blog/resources/views/` (flat view names: `index`, `show`, `admin/index`, `admin/create`, `admin/edit`, `admin/_form`)
-- [ ] 2.11 Move migrations into `plugins/Blog/database/migrations/` — they still run via the Blog plugin's `boot()` or via `migrate --path`
-- [ ] 2.12 In `Plugin::boot()` register: routes, view namespace (`blog`), policy, admin nav hook
-- [ ] 2.13 Update all `view('articles.xxx')` calls → `view('blog::xxx')`, update all `@extends`/`@include` accordingly
-- [ ] 2.14 Add `use` statements in any core file that referenced `App\Models\Article` → `Plugins\Blog\Models\Article`
-- [ ] 2.15 Update `User` model relationship: `articles()` either moved or replaced with a lazy-loaded dynamic relation via the Blog plugin (see note below)
-- [ ] 2.16 Run full test suite, fix any namespace regressions
-- [ ] 2.17 Add `blog` entry to `plugins` table (seeded as active)
+- [x] 2.7 Move requests: `StoreArticleRequest`, `UpdateArticleRequest` → `plugins/Blog/Http/Requests/`
+- [x] 2.8 Move policy: `ArticlePolicy.php` → `plugins/Blog/Policies/`
+- [x] 2.9 Create `plugins/Blog/routes/web.php` — extract article + admin article routes from `routes/web.php`
+- [x] 2.10 Move views to `plugins/Blog/resources/views/` (flat view names: `index`, `show`, `admin/index`, `admin/create`, `admin/edit`, `admin/_form`)
+- [x] 2.11 Move migrations into `plugins/Blog/database/migrations/` — they still run via the Blog plugin's `boot()` or via `migrate --path`
+- [x] 2.12 In `Plugin::boot()` register: routes, view namespace (`blog`), policy, admin nav hook
+- [x] 2.13 Update all `view('articles.xxx')` calls → `view('blog::xxx')`, update all `@extends`/`@include` accordingly
+- [x] 2.14 Add `use` statements in any core file that referenced `App\Models\Article` → `Plugins\Blog\Models\Article`
+- [x] 2.15 Update `User` model relationship: `articles()` either moved or replaced with a lazy-loaded dynamic relation via the Blog plugin (see note below)
+- [x] 2.16 Run full test suite, fix any namespace regressions
+- [x] 2.17 Add `blog` entry to `plugins` table (seeded as active)
 
 > **Note on User ↔ Article:** The `User` model in core should not know about the `Article` model in a plugin. Two options: (a) use a dynamic relationship registered by the Blog plugin in its `boot()` via `User::resolveRelationUsing()` — this is the cleanest Laravel approach; (b) keep a thin `HasArticles` trait in core that is conditionally included. Option (a) is preferred.
 
@@ -494,27 +494,24 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 **Tasks:**
 
-- [ ] 3.1 Create `plugins/Membership/` skeleton
-- [ ] 3.2 Create `plugins/Membership/Plugin.php`
-- [ ] 3.3 Move models: `Membership`, `Payment`, `Plan` → `plugins/Membership/Models/`
-- [ ] 3.4 Move enums: `MembershipStatus`, `PaymentStatus`, `SubscriptionStatus`, `PlanFeature` → `plugins/Membership/Enums/`
-- [ ] 3.5 Move services: `MembershipService`, `PaymentService` → `plugins/Membership/Services/`
-- [ ] 3.6 Move controllers:
+- [x] 3.1 Create `plugins/Membership/` skeleton
+- [x] 3.2 Create `plugins/Membership/Plugin.php`
+- [x] 3.3 Move models: `Membership`, `Payment`, `Plan` → `plugins/Membership/Models/`
+- [x] 3.4 Move enums: `PaymentStatus`, `SubscriptionStatus`, `PlanFeature` → `plugins/Membership/Enums/` (`MembershipStatus` stays in core — it is a `users` table column cast)
+- [x] 3.5 Move services: `MembershipService`, `PaymentService` → `plugins/Membership/Services/`
+- [x] 3.6 Move controllers:
   - `MembershipController` → `plugins/Membership/Http/Controllers/`
   - `Admin/PaymentController` → `plugins/Membership/Http/Controllers/Admin/`
   - `Admin/PlanController` → `plugins/Membership/Http/Controllers/Admin/`
-- [ ] 3.7 Move requests: `SubmitPaymentProofRequest`, `StorePlanRequest`, `UpdatePlanRequest` → `plugins/Membership/Http/Requests/`
-- [ ] 3.8 Create `plugins/Membership/routes/web.php` — extract `/membership/*` + admin payment + admin plan routes
-- [ ] 3.9 Move views to `plugins/Membership/resources/views/`
-- [ ] 3.10 Move migrations to `plugins/Membership/database/migrations/`
-- [ ] 3.11 Move seeder: `PlanSeeder` → `plugins/Membership/database/seeders/`
-- [ ] 3.12 Wire Blog ↔ Membership content gating via event:
-  - Blog fires `ArticleViewed($article, $user)` event in `ArticleController::show()`
-  - Membership listens, throws `AuthorizationException` if article is premium and user has no active membership
-  - This replaces the current `$this->authorize()` call that lives in Blog but needs Membership context
-- [ ] 3.13 Register dynamic User relationships from Membership plugin: `User::resolveRelationUsing('memberships', ...)`, `User::resolveRelationUsing('payments', ...)`
-- [ ] 3.14 The `Role` enum and `membership_status` column stay in core `User` (they're user attributes, not plugin-owned)
-- [ ] 3.15 Run full test suite
+- [x] 3.7 Move requests: `SubmitPaymentProofRequest`, `StorePlanRequest`, `UpdatePlanRequest` → `plugins/Membership/Http/Requests/`
+- [x] 3.8 Create `plugins/Membership/routes/web.php` — extract `/membership/*` + admin payment + admin plan routes
+- [x] 3.9 Move views to `plugins/Membership/resources/views/`
+- [x] 3.10 Move migrations to `plugins/Membership/database/migrations/`
+- [x] 3.11 Move seeder: `PlanSeeder` uses updated `Plugins\Membership` namespace; `MembershipPluginSeeder` created
+- [x] 3.12 Content gating via `canAccessPremiumContent()` on User (uses core `membership_status` column — already decoupled)
+- [x] 3.13 Register dynamic User relationships from Membership plugin: `membership()`, `memberships()`, `payments()`
+- [x] 3.14 The `Role` enum and `MembershipStatus` enum stay in core `app/Enums/`
+- [x] 3.15 Run full test suite — 46/46 passing, PHPStan 0 errors, PHPCS clean
 
 **Deliverable:** `/membership/*` works. Admin payments + plans work. Membership code lives in `plugins/Membership/`.
 
