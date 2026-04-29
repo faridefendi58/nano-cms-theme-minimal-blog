@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\PluginManager;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PluginController as AdminPluginController;
 use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
@@ -7,17 +8,19 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
-use Plugins\Blog\Enums\ArticleStatus;
-use Plugins\Blog\Models\Article;
 
 Route::get('/', function () {
-    $latestArticles = Article::with('author')
-        ->where('status', ArticleStatus::Published)
-        ->whereNotNull('published_at')
-        ->where('published_at', '<=', now())
-        ->orderByDesc('published_at')
-        ->limit(3)
-        ->get();
+    $blogActive = app(PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog');
+
+    $latestArticles = $blogActive
+        ? \Plugins\Blog\Models\Article::with('author')
+            ->where('status', \Plugins\Blog\Enums\ArticleStatus::Published)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get()
+        : collect();
 
     return view('welcome', compact('latestArticles'));
 });
@@ -26,13 +29,18 @@ Route::get('/dashboard', function () {
     /** @var \App\Models\User $authUser */
     $authUser = auth()->user();
     $membership = $authUser->membership;
-    $recentArticles = Article::with('author')
-        ->where('status', ArticleStatus::Published)
-        ->whereNotNull('published_at')
-        ->where('published_at', '<=', now())
-        ->orderByDesc('published_at')
-        ->limit(6)
-        ->get();
+
+    $blogActive = app(PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog');
+
+    $recentArticles = $blogActive
+        ? \Plugins\Blog\Models\Article::with('author')
+            ->where('status', \Plugins\Blog\Enums\ArticleStatus::Published)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->orderByDesc('published_at')
+            ->limit(6)
+            ->get()
+        : collect();
 
     return view('dashboard', compact('membership', 'recentArticles'));
 })->middleware(['auth', 'verified'])->name('dashboard');

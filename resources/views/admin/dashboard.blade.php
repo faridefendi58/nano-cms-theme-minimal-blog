@@ -37,7 +37,7 @@
 
     {{-- Quick links --}}
     <div class="mt-8 grid gap-4 sm:grid-cols-3">
-        @if ($stats['pending_payments'] > 0)
+        @if ($stats['pending_payments'] > 0 && Route::has('admin.payments.index'))
             <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}"
                class="flex items-center gap-4 rounded-2xl bg-yellow-50 p-5 shadow hover:bg-yellow-100 transition">
                 <div class="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-200 text-yellow-700 text-lg font-bold">
@@ -66,6 +66,7 @@
         </a>
         @endif
 
+        @if (Route::has('admin.articles.index'))
         <a href="{{ route('admin.articles.index') }}"
            class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow hover:bg-gray-50 transition">
             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
@@ -79,6 +80,7 @@
                 <p class="text-xs text-gray-400">Edit, publish, delete</p>
             </div>
         </a>
+        @endif
     </div>
 
 </x-layouts.admin>

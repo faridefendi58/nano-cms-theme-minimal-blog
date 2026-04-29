@@ -113,6 +113,7 @@
             <h2 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-4">Quick Actions</h2>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
 
+                @if (Route::has('articles.index'))
                 <a href="{{ route('articles.index') }}"
                    class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 p-5 text-center hover:border-amber-500/40 dark:hover:border-amber-500/30 hover:shadow-md hover:shadow-amber-500/5 transition-all">
                     <div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 group-hover:bg-amber-500/20 transition-colors">
@@ -123,7 +124,9 @@
                     </div>
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Browse Articles</span>
                 </a>
+                @endif
 
+                @if (Route::has('membership.show'))
                 <a href="{{ route('membership.show') }}"
                    class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 p-5 text-center hover:border-amber-500/40 dark:hover:border-amber-500/30 hover:shadow-md hover:shadow-amber-500/5 transition-all">
                     <div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 group-hover:bg-amber-500/20 transition-colors">
@@ -134,6 +137,7 @@
                     </div>
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Membership</span>
                 </a>
+                @endif
 
                 <a href="{{ route('profile.edit') }}"
                    class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 p-5 text-center hover:border-amber-500/40 dark:hover:border-amber-500/30 hover:shadow-md hover:shadow-amber-500/5 transition-all">
@@ -157,7 +161,7 @@
                         </div>
                         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Admin Panel</span>
                     </a>
-                @elseif (auth()->user()->isAuthor())
+                @elseif (auth()->user()->isAuthor() && Route::has('admin.articles.create'))
                     <a href="{{ route('admin.articles.create') }}"
                        class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/5 p-5 text-center hover:border-orange-500/40 dark:hover:border-orange-500/30 hover:shadow-md hover:shadow-orange-500/5 transition-all">
                         <div class="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:bg-orange-500/20 transition-colors">
@@ -168,7 +172,7 @@
                         </div>
                         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Write Article</span>
                     </a>
-                @elseif (!auth()->user()->hasActiveMembership() && !($membership && $membership->isPending()))
+                @elseif (!auth()->user()->hasActiveMembership() && !($membership && $membership->isPending()) && Route::has('membership.create'))
                     <a href="{{ route('membership.create') }}"
                        class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 p-5 text-center hover:border-amber-500/50 hover:shadow-md hover:shadow-amber-500/5 transition-all">
                         <div class="w-11 h-11 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-500">
@@ -197,7 +201,7 @@
         {{-- =========================================================
              LATEST ARTICLES
              ========================================================= --}}
-        @if ($recentArticles->isNotEmpty())
+        @if ($recentArticles->isNotEmpty() && Route::has('articles.index'))
             <div>
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">

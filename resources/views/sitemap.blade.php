@@ -11,6 +11,8 @@
         <priority>1.0</priority>
     </url>
 
+    {{-- Blog pages (only when Blog plugin is active) --}}
+    @if (Route::has('articles.index'))
     <url>
         <loc>{{ route('articles.index') }}</loc>
         <changefreq>daily</changefreq>
@@ -26,5 +28,6 @@
         <priority>0.7</priority>
     </url>
     @endforeach
+    @endif
 
 </urlset>

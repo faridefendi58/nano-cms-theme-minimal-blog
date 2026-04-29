@@ -42,6 +42,7 @@
             </div>
 
             {{-- Content --}}
+            @if (app(\App\Core\PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog'))
             <div>
                 <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Content</p>
                 <x-admin.nav-item :href="route('admin.articles.index')" :active="request()->routeIs('admin.articles.*')" icon="article">
@@ -54,6 +55,7 @@
                     Tags
                 </x-admin.nav-item>
             </div>
+            @endif
 
             {{-- Members --}}
             @if (Auth::user()->isAdmin())

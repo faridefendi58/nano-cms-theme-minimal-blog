@@ -52,21 +52,25 @@
 
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 @auth
+                    @if (Route::has('articles.index'))
                     <a href="{{ route('articles.index') }}"
                        class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-gray-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 transition-all duration-200 text-base">
                         Browse Articles
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                     </a>
+                    @endif
                 @else
                     <a href="{{ route('register') }}"
                        class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-gray-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 transition-all duration-200 text-base">
                         Start Learning Free
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                     </a>
+                    @if (Route::has('articles.index'))
                     <a href="{{ route('articles.index') }}"
                        class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5 transition-all duration-200 text-base">
                         View Articles
                     </a>
+                    @endif
                 @endauth
             </div>
 
@@ -190,7 +194,7 @@
 {{-- =========================================================
      LATEST ARTICLES PREVIEW
      ========================================================= --}}
-@if(($latestArticles ?? collect())->isNotEmpty())
+@if(($latestArticles ?? collect())->isNotEmpty() && Route::has('articles.index'))
 <section class="py-24 border-t border-gray-100 dark:border-white/5 bg-gray-50 dark:bg-gradient-to-b dark:from-transparent dark:to-gray-900/50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-end justify-between mb-12">
@@ -301,21 +305,25 @@
                 </div>
                 <div class="flex flex-col sm:flex-row items-center gap-4 flex-shrink-0">
                     @auth
+                        @if (Route::has('membership.show'))
                         <a href="{{ route('membership.show') }}"
                            class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-amber-600 bg-white hover:bg-orange-50 shadow-xl shadow-black/20 transition-all duration-200 text-base whitespace-nowrap">
                             View Membership
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                         </a>
+                        @endif
                     @else
                         <a href="{{ route('register') }}"
                            class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-amber-600 bg-white hover:bg-orange-50 shadow-xl shadow-black/20 transition-all duration-200 text-base whitespace-nowrap">
                             Join Now
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                         </a>
+                        @if (Route::has('articles.index'))
                         <a href="{{ route('articles.index') }}"
                            class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white border-2 border-white/40 hover:border-white/60 hover:bg-white/10 transition-all duration-200 text-base whitespace-nowrap">
                             See Free Content
                         </a>
+                        @endif
                     @endauth
                 </div>
             </div>
@@ -337,9 +345,13 @@
             </div>
             <nav class="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500 dark:text-gray-500">
                 <a href="{{ url('/') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Home</a>
+                @if (Route::has('articles.index'))
                 <a href="{{ route('articles.index') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Articles</a>
+                @endif
                 @auth
+                    @if (Route::has('membership.show'))
                     <a href="{{ route('membership.show') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Membership</a>
+                    @endif
                     <a href="{{ route('dashboard') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Dashboard</a>
                 @else
                     <a href="{{ route('login') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Log in</a>
