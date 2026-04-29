@@ -28,26 +28,6 @@ Route::get('/', function () {
     return view('welcome', compact('latestArticles'));
 })->name('home');
 
-Route::get('/dashboard', function () {
-    /** @var \App\Models\User $authUser */
-    $authUser = auth()->user();
-    $membership = $authUser->membership;
-
-    $blogActive = app(PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog');
-
-    $recentArticles = $blogActive
-        ? \Plugins\Blog\Models\Article::with('author')
-            ->where('status', \Plugins\Blog\Enums\ArticleStatus::Published)
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
-            ->orderByDesc('published_at')
-            ->limit(6)
-            ->get()
-        : collect();
-
-    return view('dashboard', compact('membership', 'recentArticles'));
-})->middleware(['auth', 'verified'])->name('dashboard');
-
 // ---------------------------------------------------------------------------
 // Sitemap & SEO
 // ---------------------------------------------------------------------------

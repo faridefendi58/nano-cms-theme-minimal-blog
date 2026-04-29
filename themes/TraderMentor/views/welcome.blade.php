@@ -352,7 +352,9 @@
                     @if (Route::has('membership.show'))
                     <a href="{{ route('membership.show') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Membership</a>
                     @endif
+                    @if (Route::has('dashboard'))
                     <a href="{{ route('dashboard') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Dashboard</a>
+                    @endif
                 @else
                     <a href="{{ route('login') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Log in</a>
                     <a href="{{ route('register') }}" class="hover:text-gray-900 dark:hover:text-gray-300 transition-colors">Register</a>

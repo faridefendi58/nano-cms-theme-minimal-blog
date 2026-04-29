@@ -1,9 +1,33 @@
 <?php
 
+use App\Core\PluginManager;
 use Illuminate\Support\Facades\Route;
+use Plugins\Blog\Enums\ArticleStatus;
+use Plugins\Blog\Models\Article;
 use Plugins\Membership\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use Plugins\Membership\Http\Controllers\Admin\PlanController as AdminPlanController;
 use Plugins\Membership\Http\Controllers\MembershipController;
+
+
+Route::get('/dashboard', function () {
+    /** @var \App\Models\User $authUser */
+    $authUser = auth()->user();
+    $membership = $authUser->membership;
+
+    $blogActive = app(PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog');
+
+    $recentArticles = $blogActive
+        ? Article::with('author')
+            ->where('status', ArticleStatus::Published)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->orderByDesc('published_at')
+            ->limit(6)
+            ->get()
+        : collect();
+
+    return view('dashboard', compact('membership', 'recentArticles'));
+})->middleware(['auth', 'verified'])->name('dashboard');
 
 // ---------------------------------------------------------------------------
 // Membership — authenticated users

@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -33,7 +34,7 @@ class AuthenticatedSessionController extends Controller
 
         $default = $user->isAdmin() || $user->isAuthor()
             ? route('admin.dashboard', absolute: false)
-            : route('dashboard', absolute: false);
+            : (Route::has('dashboard') ? route('dashboard', absolute: false) : '/');
 
         return redirect()->intended($default);
     }
