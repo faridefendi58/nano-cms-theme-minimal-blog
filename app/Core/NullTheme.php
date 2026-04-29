@@ -40,4 +40,10 @@ class NullTheme implements ThemeContract
     {
         return [];
     }
+
+    /** @return array<int, array{slug: string, title: string, content?: string}> */
+    public function pages(): array
+    {
+        return [];
+    }
 }

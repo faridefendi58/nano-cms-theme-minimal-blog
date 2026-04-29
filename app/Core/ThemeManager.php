@@ -123,6 +123,7 @@ class ThemeManager
     /**
      * Set a theme as the active one in the themes table.
      * Deactivates all other themes. Resets the resolved cache.
+     * Seeds any missing page definitions declared by the theme.
      */
     public function activate(string $slug): void
     {
@@ -134,6 +135,39 @@ class ThemeManager
         // Reset cache so the next active() call re-resolves.
         $this->resolved   = null;
         $this->discovered = null;
+
+        // Seed pages defined by the newly-activated theme (never overwrites existing).
+        $this->syncPages($this->active());
+    }
+
+    /**
+     * Insert any page definitions declared by $theme that are not yet in the
+     * pages table. Existing rows are never modified — only missing ones added.
+     */
+    public function syncPages(ThemeContract $theme): void
+    {
+        if (! Schema::hasTable('pages')) {
+            return;
+        }
+
+        foreach ($theme->pages() as $def) {
+            $exists = DB::table('pages')
+                ->where('theme_slug', $theme->slug())
+                ->where('slug', $def['slug'])
+                ->exists();
+
+            if (! $exists) {
+                DB::table('pages')->insert([
+                    'theme_slug'   => $theme->slug(),
+                    'slug'         => $def['slug'],
+                    'title'        => $def['title'],
+                    'content'      => $def['content'] ?? '',
+                    'is_published' => true,
+                    'created_at'   => now(),
+                    'updated_at'   => now(),
+                ]);
+            }
+        }
     }
 
     /**

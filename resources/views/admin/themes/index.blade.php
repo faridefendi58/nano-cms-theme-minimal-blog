@@ -74,14 +74,14 @@
                     @endif
 
                     {{-- Action --}}
-                    <div class="mt-auto border-t border-gray-100 px-5 py-3">
+                    <div class="mt-auto border-t border-gray-100 px-5 py-3 flex gap-2">
                         @if ($isActive)
-                            <button type="button" disabled
-                                    class="w-full cursor-not-allowed rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-400">
-                                Currently active
-                            </button>
+                            <a href="{{ route('admin.theme-pages.index', $theme->slug()) }}"
+                               class="flex-1 text-center rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 transition">
+                                Manage Pages
+                            </a>
                         @else
-                            <form method="POST" action="{{ route('admin.themes.activate', $theme->slug()) }}">
+                            <form method="POST" action="{{ route('admin.themes.activate', $theme->slug()) }}" class="flex-1">
                                 @csrf
                                 <button type="submit"
                                         class="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 transition"

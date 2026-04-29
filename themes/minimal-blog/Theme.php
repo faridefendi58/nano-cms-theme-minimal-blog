@@ -40,4 +40,16 @@ class Theme implements ThemeContract
             'dark_mode' => false,
         ];
     }
+
+    /** @return array<int, array{slug: string, title: string, content?: string}> */
+    public function pages(): array
+    {
+        return [
+            [
+                'slug'    => 'about',
+                'title'   => 'About',
+                'content' => "## About\n\nTell your story here.",
+            ],
+        ];
+    }
 }

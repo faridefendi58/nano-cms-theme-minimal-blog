@@ -36,4 +36,16 @@ interface ThemeContract
      * @return array<string, mixed>
      */
     public function config(): array;
+
+    /**
+     * Static pages this theme provides.
+     *
+     * Each entry defines a page that the admin can edit:
+     *   'slug'    => string — URL-safe identifier, e.g. 'privacy-policy'
+     *   'title'   => string — default page title
+     *   'content' => string — default Markdown content (used on first sync only)
+     *
+     * @return array<int, array{slug: string, title: string, content?: string}>
+     */
+    public function pages(): array;
 }
