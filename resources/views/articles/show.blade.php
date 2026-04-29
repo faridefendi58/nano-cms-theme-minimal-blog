@@ -84,7 +84,16 @@
                         <meta itemprop="datePublished" content="{{ $article->published_at->toIso8601String() }}">
                     @endif
 
-                    <div class="prose prose-gray dark:prose-invert max-w-none
+                    @php
+                        // Sanitise Quill HTML before display:
+                        // 1. Strip ALL inline style attributes (Quill forces black text / white
+                        //    backgrounds via inline styles which destroy dark-mode readability)
+                        // 2. Replace &nbsp; with a regular space so long text wraps correctly
+                        $bodyHtml = preg_replace('/\s+style="[^"]*"/i', '', $article->content ?? '');
+                        $bodyHtml = str_replace('&nbsp;', ' ', $bodyHtml ?? '');
+                    @endphp
+
+                    <div class="article-body prose prose-gray dark:prose-invert max-w-none
                                 prose-headings:font-bold prose-headings:tracking-tight
                                 prose-a:text-amber-600 dark:prose-a:text-amber-400 prose-a:no-underline hover:prose-a:underline
                                 prose-blockquote:border-amber-400 prose-blockquote:bg-amber-50 dark:prose-blockquote:bg-amber-500/5 prose-blockquote:rounded-r-lg prose-blockquote:py-1
@@ -92,7 +101,7 @@
                                 prose-img:rounded-xl prose-img:shadow-md
                                 text-gray-700 dark:text-gray-300"
                          itemprop="articleBody">
-                        {!! $article->content !!}
+                        {!! $bodyHtml !!}
                     </div>
                 </article>
 

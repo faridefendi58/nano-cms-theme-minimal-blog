@@ -3,15 +3,34 @@
 @pushOnce('head')
     <link href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css" rel="stylesheet">
     <style>
+        #quill-editor {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 245, 235, 0.98)),
+                linear-gradient(90deg, rgba(245, 158, 11, 0.08), transparent 24%);
+        }
         #quill-editor .ql-toolbar.ql-snow {
-            border-left: none; border-right: none;
-            border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb;
-            border-radius: 0; padding: 10px 16px;
+            border: none;
+            border-bottom: 1px solid rgba(17, 24, 39, 0.08);
+            background: linear-gradient(135deg, #111827, #1f2937);
+            border-radius: 0;
+            padding: 14px 18px;
         }
+        #quill-editor .ql-toolbar .ql-stroke { stroke: #e5e7eb; }
+        #quill-editor .ql-toolbar .ql-fill { fill: #e5e7eb; }
+        #quill-editor .ql-toolbar .ql-picker,
+        #quill-editor .ql-toolbar button { color: #e5e7eb; }
         #quill-editor .ql-container.ql-snow {
-            border: none; font-size: 0.9375rem; font-family: inherit; line-height: 1.75;
+            border: none;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            line-height: 1.9;
         }
-        #quill-editor .ql-editor { min-height: 460px; padding: 20px 24px; }
+        #quill-editor .ql-editor {
+            min-height: 540px;
+            padding: 32px 40px;
+            background-image: linear-gradient(transparent 37px, rgba(148, 163, 184, 0.14) 38px);
+            background-size: 100% 38px;
+        }
         #quill-editor .ql-editor p { margin-bottom: 0.75em; }
         #quill-editor .ql-editor h2 { font-size: 1.375rem; font-weight: 700; margin: 1.25em 0 0.5em; }
         #quill-editor .ql-editor h3 { font-size: 1.15rem; font-weight: 600; margin: 1em 0 0.5em; }
@@ -35,7 +54,7 @@
         seoTitle: '{{ addslashes(old('seo_title', $article->seo_title ?? '')) }}',
         seoDesc: '{{ addslashes(old('seo_description', $article->seo_description ?? '')) }}'
     }"
-    class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start"
+    class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start"
 >
 
     {{-- ============================================================ --}}
@@ -43,8 +62,25 @@
     {{-- ============================================================ --}}
     <div class="space-y-5">
 
+        <div class="overflow-hidden rounded-[2rem] border border-amber-200/70 bg-[linear-gradient(180deg,rgba(255,251,235,0.95),rgba(255,255,255,0.98))] shadow-[0_18px_60px_-35px_rgba(217,119,6,0.35)]">
+            <div class="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-700">Story Canvas</p>
+                    <p class="mt-1 text-sm text-gray-600">Lead with tone and clarity. The publishing controls live in the inspector rail.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                    <span class="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-amber-200/70">
+                        <span x-text="title ? 'Title ready' : 'Add a title'"></span>
+                    </span>
+                    <span class="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-amber-200/70">
+                        <span x-text="excerpt.length ? 'Excerpt in progress' : 'Excerpt empty'"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
         {{-- Title & Excerpt --}}
-        <div class="rounded-2xl bg-white shadow-sm border border-gray-100 p-6 space-y-5">
+        <div class="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-[0_20px_60px_-40px_rgba(15,23,42,0.3)] space-y-5">
 
             <div>
                 <label for="title" class="block text-sm font-semibold text-gray-700 mb-1.5">
@@ -58,7 +94,7 @@
                     required
                     autofocus
                     placeholder="Article title&hellip;"
-                    class="w-full rounded-xl border-gray-300 text-base font-medium shadow-sm focus:border-indigo-400 focus:ring-indigo-400"
+                    class="w-full rounded-2xl border-gray-200 bg-white text-xl font-semibold shadow-sm focus:border-amber-400 focus:ring-amber-400"
                 >
                 @error('title') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
@@ -82,7 +118,7 @@
                     maxlength="500"
                     x-model="excerpt"
                     placeholder="Short summary shown on article listings and in search results&hellip;"
-                    class="w-full rounded-xl border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400 resize-none"
+                    class="w-full rounded-2xl border-gray-200 bg-white text-sm shadow-sm focus:border-amber-400 focus:ring-amber-400 resize-none"
                 >{{ old('excerpt', $article->excerpt ?? '') }}</textarea>
                 @error('excerpt') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
@@ -90,13 +126,14 @@
         </div>
 
         {{-- Content &#8212; Quill rich-text editor --}}
-        <div class="rounded-2xl bg-white shadow-sm border border-gray-100 overflow-hidden">
-            <div class="flex items-center gap-2 px-6 py-3.5 border-b border-gray-100">
-                <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[0_28px_80px_-42px_rgba(15,23,42,0.35)]">
+            <div class="flex items-center gap-2 border-b border-gray-200 bg-gray-950 px-6 py-4 text-white">
+                <svg class="h-4 w-4 shrink-0 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
-                <span class="text-sm font-semibold text-gray-700">Content <span class="text-red-500">*</span></span>
+                <span class="text-sm font-semibold">Draft Body <span class="text-amber-400">*</span></span>
+                <span class="ml-auto text-xs uppercase tracking-[0.2em] text-white/40">Freeform editor</span>
             </div>
             <div id="quill-editor"></div>
             <textarea id="content-input" name="content" class="hidden">{{ old('content', $article->content ?? '') }}</textarea>
@@ -108,7 +145,18 @@
     {{-- ============================================================ --}}
     {{-- RIGHT: Sidebar                                               --}}
     {{-- ============================================================ --}}
-    <div class="space-y-4">
+    <div class="space-y-4 xl:sticky xl:top-24">
+
+        <div class="rounded-[2rem] border border-gray-200 p-4 shadow-[0_20px_60px_-40px_rgba(15,23,42,0.3)]">
+            <div class="rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Inspector Rail</p>
+                <p class="mt-2 text-sm font-semibold">Package the story without leaving the writing flow.</p>
+                <p class="mt-2 text-sm leading-6 text-gray-600">
+                    Publish state, cover image, taxonomy, and SEO stay here so the canvas remains focused on the article itself.
+                </p>
+            </div>
+
+        <div class="space-y-3 pt-3 text-gray-900">
 
         {{-- Publish card --}}
         <div
@@ -116,7 +164,7 @@
                 isPremium: {{ old('is_premium', ($article->is_premium ?? false) ? '1' : '0') }} == 1,
                 status: '{{ old('status', $article->status?->value ?? 'draft') }}'
             }"
-            class="rounded-2xl bg-white shadow-sm border border-gray-100"
+            class="rounded-[1.75rem] border border-white/10 bg-white shadow-sm"
         >
             <div class="flex items-center gap-2 px-5 py-3.5 border-b border-gray-100">
                 <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -135,7 +183,7 @@
                 <div>
                     <label for="status" class="block text-xs font-medium text-gray-500 mb-1">Status</label>
                     <select id="status" name="status" x-model="status"
-                        class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
+                        class="w-full rounded-lg border-gray-300 bg-white text-sm text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
                     </select>
@@ -149,7 +197,7 @@
                         id="published_at"
                         name="published_at"
                         value="{{ old('published_at', isset($article->published_at) ? $article->published_at->format('Y-m-d\TH:i') : '') }}"
-                        class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400"
+                        class="w-full rounded-lg border-gray-300 bg-white text-sm text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400"
                     >
                     @error('published_at') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
@@ -180,7 +228,7 @@
                 <div>
                     <label for="author_id" class="block text-xs font-medium text-gray-500 mb-1">Author</label>
                     <select id="author_id" name="author_id"
-                        class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
+                        class="w-full rounded-lg border-gray-300 bg-white text-sm text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
                         @foreach ($authors as $user)
                             <option value="{{ $user->id }}"
                                 {{ old('author_id', $article->author_id ?? auth()->id()) == $user->id ? 'selected' : '' }}
@@ -195,11 +243,11 @@
 
             <div class="px-5 pb-5 flex flex-col gap-2">
                 <button type="submit"
-                    class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition-colors">
+                    class="w-full rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 px-4 py-3 text-sm font-semibold text-gray-950 shadow-sm transition-transform hover:-translate-y-0.5">
                     {{ $submitLabel ?? 'Save Article' }}
                 </button>
                 <a href="{{ route('admin.articles.index') }}"
-                    class="w-full rounded-xl border border-gray-200 px-4 py-2 text-sm text-center text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors">
+                    class="w-full rounded-2xl border border-gray-200 px-4 py-2 text-sm text-center text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700">
                     Cancel
                 </a>
             </div>
@@ -222,7 +270,7 @@
                     this.$refs.coverInput.value = '';
                 }
             }"
-            class="rounded-2xl bg-white shadow-sm border border-gray-100"
+            class="rounded-[1.75rem] border border-white/10 bg-white shadow-sm"
         >
             <div class="flex items-center gap-2 px-5 py-3.5 border-b border-gray-100">
                 <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -289,7 +337,7 @@
                 seoTitle: '{{ addslashes(old('seo_title', $article->seo_title ?? '')) }}',
                 seoDesc: '{{ addslashes(old('seo_description', $article->seo_description ?? '')) }}'
             }"
-            class="rounded-2xl bg-white shadow-sm border border-gray-100"
+            class="rounded-[1.75rem] border border-white/10 bg-white shadow-sm"
         >
             <button type="button" @click="open = !open"
                 class="flex w-full items-center gap-2 px-5 py-3.5 text-left"
@@ -320,7 +368,7 @@
                     <input type="text" id="seo_title" name="seo_title"
                         x-model="seoTitle" maxlength="70"
                         placeholder="Override article title for search engines&hellip;"
-                        class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
+                        class="w-full rounded-lg border-gray-300 bg-white text-sm text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
                     @error('seo_title') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
@@ -334,7 +382,7 @@
                     <textarea id="seo_description" name="seo_description"
                         x-model="seoDesc" rows="3" maxlength="160"
                         placeholder="Override excerpt for search result descriptions&hellip;"
-                        class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400 resize-none"></textarea>
+                        class="w-full rounded-lg border-gray-300 bg-white text-sm text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400 resize-none"></textarea>
                     @error('seo_description') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
@@ -386,7 +434,7 @@
                     this.loading = false;
                 }
             }"
-            class="rounded-2xl bg-white shadow-sm border border-gray-100"
+            class="rounded-[1.75rem] border border-white/10 bg-white shadow-sm"
         >
             <div class="flex items-center gap-2 px-5 py-3.5 border-b border-gray-100">
                 <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -398,7 +446,7 @@
 
             <div class="px-5 py-4">
                 <select id="category_id" name="category_id"
-                    class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
+                    class="w-full rounded-lg border-gray-300 bg-white text-sm text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
                     <option value="">&#8212; No category &#8212;</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}"
@@ -414,7 +462,7 @@
                 <div class="flex gap-2">
                     <input type="text" x-model="newName" @keydown.enter.prevent="createCategory()"
                         placeholder="Category name&hellip;" maxlength="100"
-                        class="flex-1 min-w-0 rounded-lg border-gray-300 text-xs shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
+                        class="flex-1 min-w-0 rounded-lg border-gray-300 bg-white text-xs text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
                     <button type="button" @click="createCategory()" :disabled="loading || !newName.trim()"
                         class="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 transition">
                         <span x-show="!loading">Add</span><span x-show="loading">&hellip;</span>
@@ -462,7 +510,7 @@
                     this.loading = false;
                 }
             }"
-            class="rounded-2xl bg-white shadow-sm border border-gray-100"
+            class="rounded-[1.75rem] border border-white/10 bg-white shadow-sm"
         >
             <div class="flex items-center gap-2 px-5 py-3.5 border-b border-gray-100">
                 <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -494,7 +542,7 @@
                 <div class="flex gap-2">
                     <input type="text" x-model="newName" @keydown.enter.prevent="createTag()"
                         placeholder="Tag name&hellip;" maxlength="100"
-                        class="flex-1 min-w-0 rounded-lg border-gray-300 text-xs shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
+                        class="flex-1 min-w-0 rounded-lg border-gray-300 bg-white text-xs text-gray-900 shadow-sm focus:border-indigo-400 focus:ring-indigo-400">
                     <button type="button" @click="createTag()" :disabled="loading || !newName.trim()"
                         class="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 transition">
                         <span x-show="!loading">Add</span><span x-show="loading">&hellip;</span>
@@ -504,6 +552,9 @@
             </div>
         </div>
 
+        </div>{{-- end cards wrapper --}}
+
+        </div>{{-- end dark rail --}}
     </div>
 </div>
 

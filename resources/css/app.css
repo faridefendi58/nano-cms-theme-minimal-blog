@@ -3,7 +3,15 @@
 @tailwind utilities;
 
 @layer utilities {
-    /* Grid background helpers used in hero sections */
+    /* Quill editor class-based alignment (inline styles are stripped on render) */
+@layer utilities {
+    .article-body .ql-align-justify { text-align: justify; }
+    .article-body .ql-align-center  { text-align: center; }
+    .article-body .ql-align-right   { text-align: right; }
+    .article-body .ql-align-left    { text-align: left; }
+}
+
+/* Grid background helpers used in hero sections */
     .bg-grid-light {
         background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
                           linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
