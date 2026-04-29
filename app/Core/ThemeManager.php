@@ -47,14 +47,43 @@ class ThemeManager
     /**
      * Prepend the active theme's view directory to Laravel's ViewFinder so
      * theme files shadow both plugin and core views.
+     *
+     * Also prepends to any registered plugin namespaces whose name matches a
+     * subdirectory of the theme's views/ directory, allowing the theme to
+     * override namespaced views like blog::index or membership::show.
      */
     public function applyToViewFinder(): void
     {
         $theme = $this->active();
         $path  = $theme->viewPath();
 
-        if ($path !== '' && is_dir($path)) {
-            View::prependLocation($path);
+        if ($path === '' || ! is_dir($path)) {
+            return;
+        }
+
+        // Prepend for non-namespaced views (layouts, welcome, dashboard, …)
+        View::prependLocation($path);
+
+        // Prepend to matching plugin namespaces so the theme can override
+        // namespaced views (e.g. themes/trader-mentor/views/blog/ shadows blog::*)
+        $finder = View::getFinder();
+
+        if (! ($finder instanceof \Illuminate\View\FileViewFinder)) {
+            return;
+        }
+
+        $hints = $finder->getHints();
+
+        foreach (scandir($path) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            $namespaceDir = $path . DIRECTORY_SEPARATOR . $entry;
+
+            if (is_dir($namespaceDir) && array_key_exists($entry, $hints)) {
+                View::prependNamespace($entry, $namespaceDir);
+            }
         }
     }
 

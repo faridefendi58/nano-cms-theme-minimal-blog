@@ -1,6 +1,6 @@
 # Modular Platform Architecture
 
-**Status:** Phase 3 Complete  
+**Status:** Phase 4 Complete  
 **Author:** Senior Software Architect  
 **Goal:** Evolve TraderMentor into a reusable, theme-and-plugin-driven Laravel platform without breaking the current running application.
 
@@ -523,9 +523,9 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 **Tasks:**
 
-- [ ] 4.1 Create `themes/trader-mentor/` skeleton
-- [ ] 4.2 Create `themes/trader-mentor/Theme.php` implementing `ThemeContract`
-- [ ] 4.3 Create `themes/trader-mentor/theme.json`:
+- [x] 4.1 Create `themes/trader-mentor/` skeleton
+- [x] 4.2 Create `themes/trader-mentor/Theme.php` implementing `ThemeContract`
+- [x] 4.3 Create `themes/trader-mentor/theme.json`:
   ```json
   {
     "name": "Trader Mentor",
@@ -536,7 +536,7 @@ Each phase is self-contained. The application runs correctly after each phase wi
     "plugins_required": ["blog", "membership"]
   }
   ```
-- [ ] 4.4 Copy (not move) public-facing views into `themes/trader-mentor/views/`:
+- [x] 4.4 Copy (not move) public-facing views into `themes/trader-mentor/views/`:
   - `resources/views/layouts/app.blade.php` → `themes/trader-mentor/views/layouts/app.blade.php`
   - `resources/views/layouts/guest.blade.php` → `themes/trader-mentor/views/layouts/guest.blade.php`
   - `resources/views/welcome.blade.php` → `themes/trader-mentor/views/welcome.blade.php`
@@ -544,14 +544,14 @@ Each phase is self-contained. The application runs correctly after each phase wi
   - `plugins/Blog/resources/views/show.blade.php` → `themes/trader-mentor/views/blog/show.blade.php`
   - `plugins/Membership/resources/views/plans.blade.php` → `themes/trader-mentor/views/membership/plans.blade.php`
   - … (all public-facing plugin views)
-- [ ] 4.5 Strip theme-specific styling from plugin default views (plugin defaults become plain/minimal Blade)
-- [ ] 4.6 Move `resources/css/app.css` + `resources/js/app.js` → `themes/trader-mentor/assets/`
-- [ ] 4.7 Update `vite.config.js` to dynamically resolve entry points from the active theme
-- [ ] 4.8 Implement `@themeVite` Blade directive in `ThemeServiceProvider`
-- [ ] 4.9 Update all layouts to use `@themeVite` instead of `@vite`
-- [ ] 4.10 Activate `ThemeManager` to prepend theme view path ahead of plugin view paths
-- [ ] 4.11 Verify every public page still renders identically
-- [ ] 4.12 Add `trader-mentor` entry to `themes` table (seeded as active)
+- [x] 4.5 Strip theme-specific styling from plugin default views (plugin defaults become plain/minimal Blade)
+- [x] 4.6 Move `resources/css/app.css` + `resources/js/app.js` → `themes/trader-mentor/assets/`
+- [x] 4.7 Update `vite.config.js` to dynamically resolve entry points from the active theme
+- [x] 4.8 Implement `@themeVite` Blade directive in `ThemeServiceProvider`
+- [x] 4.9 Update all layouts to use `@themeVite` instead of `@vite`
+- [x] 4.10 Activate `ThemeManager` to prepend theme view path ahead of plugin view paths
+- [x] 4.11 Verify every public page still renders identically
+- [x] 4.12 Add `trader-mentor` entry to `themes` table (seeded as active)
 
 **Deliverable:** The site looks identical. The entire frontend now lives in `themes/trader-mentor/`. Creating a new theme only requires adding a new directory under `themes/` and setting it as active.
 
@@ -666,7 +666,7 @@ Each plugin is approximately 1–3 days of work because the infrastructure (rout
 | 1 — Core Scaffold | Add PluginManager, ThemeManager, providers, config | ~4h | No |
 | 2 — Blog Plugin | Extract Article/Category/Tag into plugin | ~1d | No |
 | 3 — Membership Plugin | Extract Membership/Payment/Plan into plugin | ~1d | No |
-| 4 — Trader Mentor Theme | Move public views + assets into theme directory | ~1d | No |
+| ✅ 4 — Trader Mentor Theme | Move public views + assets into theme directory | ~1d | No |
 | 5 — Admin UI | Plugin/theme management in admin panel | ~4h | No |
 | 6 — New Deployment PoC | Spin up a plain blog site, validate modularity | ~2h | N/A |
 
