@@ -21,7 +21,7 @@ if (! function_exists('themes_path')) {
      *
      * Usage:
      *   themes_path()                    // /var/www/html/trader/themes
-     *   themes_path('trader-mentor')     // /var/www/html/trader/themes/trader-mentor
+     *   themes_path('trader-mentor')     // /var/www/html/trader/themes/TraderMentor
      */
     function themes_path(string $path = ''): string
     {

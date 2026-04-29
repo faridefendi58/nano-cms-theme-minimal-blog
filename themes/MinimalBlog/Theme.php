@@ -23,7 +23,7 @@ class Theme implements ThemeContract
 
     public function viewPath(): string
     {
-        return base_path('themes/minimal-blog/views');
+        return base_path('themes/MinimalBlog/views');
     }
 
     public function assetManifest(): string

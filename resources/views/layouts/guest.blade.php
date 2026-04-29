@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'TraderMentor') }}</title>
     <script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}})()</script>
-    @themeVite(['themes/trader-mentor/assets/css/app.css', 'themes/trader-mentor/assets/js/app.js'])
+    @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900&display=swap" rel="stylesheet"/>
 </head>

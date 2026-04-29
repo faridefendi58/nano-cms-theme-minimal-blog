@@ -80,17 +80,25 @@ class ThemeManager
         $slug = '';
 
         // 1. Settings table — admin-configurable source of truth.
-        if (Schema::hasTable('settings')) {
-            $slug = (string) DB::table('settings')
-                ->where('key', 'active_theme')
-                ->value('value');
+        try {
+            if (Schema::hasTable('settings')) {
+                $slug = (string) DB::table('settings')
+                    ->where('key', 'active_theme')
+                    ->value('value');
+            }
+        } catch (\Exception $e) {
+            // Database may not exist yet; fall through to next resolution step.
         }
 
         // 2. Themes table — legacy fallback (kept in sync by ThemeController).
-        if ($slug === '' && Schema::hasTable('themes')) {
-            $slug = (string) DB::table('themes')
-                ->where('is_active', true)
-                ->value('slug');
+        try {
+            if ($slug === '' && Schema::hasTable('themes')) {
+                $slug = (string) DB::table('themes')
+                    ->where('is_active', true)
+                    ->value('slug');
+            }
+        } catch (\Exception $e) {
+            // Database may not exist yet; fall through to next resolution step.
         }
 
         // 3. Env / config — developer bootstrap fallback.
@@ -146,7 +154,11 @@ class ThemeManager
      */
     public function syncPages(ThemeContract $theme): void
     {
-        if (! Schema::hasTable('pages')) {
+        try {
+            if (! Schema::hasTable('pages')) {
+                return;
+            }
+        } catch (\Exception $e) {
             return;
         }
 
@@ -191,7 +203,7 @@ class ThemeManager
         View::prependLocation($path);
 
         // Prepend to matching plugin namespaces so the theme can override
-        // namespaced views (e.g. themes/trader-mentor/views/blog/ shadows blog::*)
+        // namespaced views (e.g. themes/TraderMentor/views/blog/ shadows blog::*)
         $finder = View::getFinder();
 
         if (! ($finder instanceof \Illuminate\View\FileViewFinder)) {

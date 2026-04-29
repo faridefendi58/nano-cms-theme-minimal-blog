@@ -23,7 +23,7 @@ class Theme implements ThemeContract
 
     public function viewPath(): string
     {
-        return base_path('themes/trader-mentor/views');
+        return base_path('themes/TraderMentor/views');
     }
 
     /**

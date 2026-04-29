@@ -6,7 +6,7 @@
     <title>{{ config('app.name') }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet">
-    @themeVite(['themes/minimal-blog/assets/css/app.css', 'themes/minimal-blog/assets/js/app.js'])
+    @themeVite(['themes/MinimalBlog/assets/css/app.css', 'themes/MinimalBlog/assets/js/app.js'])
 </head>
 <body class="h-full bg-gray-50 antialiased" x-data>
 

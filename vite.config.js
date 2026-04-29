@@ -5,10 +5,10 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'themes/trader-mentor/assets/css/app.css',
-                'themes/trader-mentor/assets/js/app.js',
-                'themes/minimal-blog/assets/css/app.css',
-                'themes/minimal-blog/assets/js/app.js',
+                'themes/TraderMentor/assets/css/app.css',
+                'themes/TraderMentor/assets/js/app.js',
+                'themes/MinimalBlog/assets/css/app.css',
+                'themes/MinimalBlog/assets/js/app.js',
             ],
             refresh: [
                 'themes/**/*.blade.php',

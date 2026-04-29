@@ -24,6 +24,7 @@ use Plugins\Blog\Enums\ArticleStatus;
  * @property string|null                     $seo_title
  * @property string|null                     $seo_description
  * @property bool                            $is_premium
+ * @property ArticleStatus                   $status
  * @property \Illuminate\Support\Carbon|null $published_at
  * @property \Illuminate\Support\Carbon      $created_at
  * @property \Illuminate\Support\Carbon      $updated_at

@@ -382,13 +382,13 @@ The `ThemeServiceProvider` prepends the active theme's view path to Laravel's `V
 view()->addNamespace('blog', plugins_path('Blog/resources/views'));
 
 # Theme overrides the blog article list:
-themes/trader-mentor/views/blog/index.blade.php
+themes/TraderMentor/views/blog/index.blade.php
 → view('blog::index')  — resolves to the theme file first
 ```
 
 **Layout override:**
 
-The theme defines `themes/trader-mentor/views/layouts/app.blade.php`.
+The theme defines `themes/TraderMentor/views/layouts/app.blade.php`.
 All plugin views use `@extends('layouts.app')` — the theme's layout is picked up automatically through the prepended view path.
 
 ---
@@ -398,11 +398,11 @@ All plugin views use `@extends('layouts.app')` — the theme's layout is picked 
 **Approach:** each theme compiles its own CSS/JS bundle.
 
 ```
-themes/trader-mentor/
+themes/TraderMentor/
 ├── assets/
 │   ├── css/app.css         # Tailwind source
 │   └── js/app.js           # Alpine.js source
-└── public/                 # Compiled output symlinked into public/themes/trader-mentor/
+└── public/                 # Compiled output symlinked into public/themes/TraderMentor/
 ```
 
 `vite.config.js` at the root handles the currently-active theme's assets. When a new theme is added, it brings its own `vite.config.js` (or uses a shared config with different entry points).
@@ -519,13 +519,13 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 ### Phase 4 — Trader Mentor Theme
 
-**Goal:** Move the current public-facing frontend into `themes/trader-mentor/` so it can be swapped.
+**Goal:** Move the current public-facing frontend into `themes/TraderMentor/` so it can be swapped.
 
 **Tasks:**
 
-- [x] 4.1 Create `themes/trader-mentor/` skeleton
-- [x] 4.2 Create `themes/trader-mentor/Theme.php` implementing `ThemeContract`
-- [x] 4.3 Create `themes/trader-mentor/theme.json`:
+- [x] 4.1 Create `themes/TraderMentor/` skeleton
+- [x] 4.2 Create `themes/TraderMentor/Theme.php` implementing `ThemeContract`
+- [x] 4.3 Create `themes/TraderMentor/theme.json`:
   ```json
   {
     "name": "Trader Mentor",
@@ -536,16 +536,16 @@ Each phase is self-contained. The application runs correctly after each phase wi
     "plugins_required": ["blog", "membership"]
   }
   ```
-- [x] 4.4 Copy (not move) public-facing views into `themes/trader-mentor/views/`:
-  - `resources/views/layouts/app.blade.php` → `themes/trader-mentor/views/layouts/app.blade.php`
-  - `resources/views/layouts/guest.blade.php` → `themes/trader-mentor/views/layouts/guest.blade.php`
-  - `resources/views/welcome.blade.php` → `themes/trader-mentor/views/welcome.blade.php`
-  - `plugins/Blog/resources/views/index.blade.php` → `themes/trader-mentor/views/blog/index.blade.php`
-  - `plugins/Blog/resources/views/show.blade.php` → `themes/trader-mentor/views/blog/show.blade.php`
-  - `plugins/Membership/resources/views/plans.blade.php` → `themes/trader-mentor/views/membership/plans.blade.php`
+- [x] 4.4 Copy (not move) public-facing views into `themes/TraderMentor/views/`:
+  - `resources/views/layouts/app.blade.php` → `themes/TraderMentor/views/layouts/app.blade.php`
+  - `resources/views/layouts/guest.blade.php` → `themes/TraderMentor/views/layouts/guest.blade.php`
+  - `resources/views/welcome.blade.php` → `themes/TraderMentor/views/welcome.blade.php`
+  - `plugins/Blog/resources/views/index.blade.php` → `themes/TraderMentor/views/blog/index.blade.php`
+  - `plugins/Blog/resources/views/show.blade.php` → `themes/TraderMentor/views/blog/show.blade.php`
+  - `plugins/Membership/resources/views/plans.blade.php` → `themes/TraderMentor/views/membership/plans.blade.php`
   - … (all public-facing plugin views)
 - [x] 4.5 Strip theme-specific styling from plugin default views (plugin defaults become plain/minimal Blade)
-- [x] 4.6 Move `resources/css/app.css` + `resources/js/app.js` → `themes/trader-mentor/assets/`
+- [x] 4.6 Move `resources/css/app.css` + `resources/js/app.js` → `themes/TraderMentor/assets/`
 - [x] 4.7 Update `vite.config.js` to dynamically resolve entry points from the active theme
 - [x] 4.8 Implement `@themeVite` Blade directive in `ThemeServiceProvider`
 - [x] 4.9 Update all layouts to use `@themeVite` instead of `@vite`
@@ -553,7 +553,7 @@ Each phase is self-contained. The application runs correctly after each phase wi
 - [x] 4.11 Verify every public page still renders identically
 - [x] 4.12 Add `trader-mentor` entry to `themes` table (seeded as active)
 
-**Deliverable:** The site looks identical. The entire frontend now lives in `themes/trader-mentor/`. Creating a new theme only requires adding a new directory under `themes/` and setting it as active.
+**Deliverable:** The site looks identical. The entire frontend now lives in `themes/TraderMentor/`. Creating a new theme only requires adding a new directory under `themes/` and setting it as active.
 
 ---
 
@@ -587,7 +587,7 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 - [x] 6.1 Create `.env.minimal-blog.example` demonstrating a Blog-only deployment config
 - [x] 6.2 Create `trader_minimal_blog` database + `MinimalBlogSeeder` (Blog plugin only, minimal-blog theme)
-- [x] 6.3 Create `themes/minimal-blog/` — clean, typography-focused theme (no amber/membership branding)
+- [x] 6.3 Create `themes/MinimalBlog/` — clean, typography-focused theme (no amber/membership branding)
 - [x] 6.4 `MinimalBlogSeeder` seeds only Blog as active; Membership is entirely absent from the plugins table
 - [x] 6.5 `PluginIsolationTest` proves `PluginManager::active()` excludes disabled plugins (the mechanism that prevents route registration on a fresh boot)
 - [x] 6.6 Admin sidebar hides Payments/Plans at runtime via `PluginManager::active()` check; verified by passing feature tests

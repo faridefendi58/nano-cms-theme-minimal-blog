@@ -15,6 +15,7 @@ use Plugins\Membership\Enums\PaymentStatus;
  * @property int|null                        $membership_id
  * @property float                           $amount
  * @property string                          $proof
+ * @property PaymentStatus                   $status
  * @property string|null                     $notes
  * @property int|null                        $reviewed_by
  * @property \Illuminate\Support\Carbon|null $reviewed_at

@@ -74,8 +74,13 @@ class PluginManager
             return $all;
         }
 
-        // Before migrations have run the plugins table won't exist.
-        if (! Schema::hasTable('plugins')) {
+        // Before migrations have run the plugins table won't exist,
+        // or the database itself may not exist yet.
+        try {
+            if (! Schema::hasTable('plugins')) {
+                return collect();
+            }
+        } catch (\Exception $e) {
             return collect();
         }
 

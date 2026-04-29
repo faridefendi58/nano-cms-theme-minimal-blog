@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet"></noscript>
-    @themeVite(['themes/trader-mentor/assets/css/app.css', 'themes/trader-mentor/assets/js/app.js'])
+    @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
 </head>
 <body class="font-sans antialiased bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 overflow-x-hidden">
 

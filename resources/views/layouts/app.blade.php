@@ -26,7 +26,7 @@
         </noscript>
 
         {{-- CSS (critical path) --}}
-        @themeVite(['themes/trader-mentor/assets/css/app.css', 'themes/trader-mentor/assets/js/app.js'])
+        @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
 
         {{-- FOUC prevention: apply dark class before CSS loads --}}
         <script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}})()</script>
