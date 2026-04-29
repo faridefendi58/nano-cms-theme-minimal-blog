@@ -18,5 +18,6 @@ class DatabaseSeeder extends Seeder
         $this->call(\Plugins\Blog\Database\Seeders\BlogPluginSeeder::class);
         $this->call(\Plugins\Membership\Database\Seeders\MembershipPluginSeeder::class);
         $this->call(TraderMentorThemeSeeder::class);
+        $this->call(SettingsSeeder::class);
     }
 }

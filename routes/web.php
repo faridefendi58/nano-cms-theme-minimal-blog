@@ -3,6 +3,7 @@
 use App\Core\PluginManager;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PluginController as AdminPluginController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProfileController;
@@ -74,6 +75,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Theme management
         Route::get('/themes', [AdminThemeController::class, 'index'])->name('themes.index');
         Route::post('/themes/{slug}/activate', [AdminThemeController::class, 'activate'])->name('themes.activate');
+
+        // Site settings
+        Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
+        Route::patch('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
     });
 });
 

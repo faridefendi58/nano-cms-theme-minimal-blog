@@ -90,6 +90,9 @@
                 <x-admin.nav-item :href="route('admin.themes.index')" :active="request()->routeIs('admin.themes.*')" icon="theme">
                     Themes
                 </x-admin.nav-item>
+                <x-admin.nav-item :href="route('admin.settings.index')" :active="request()->routeIs('admin.settings.*')" icon="settings">
+                    Settings
+                </x-admin.nav-item>
             </div>
             @endif
 
