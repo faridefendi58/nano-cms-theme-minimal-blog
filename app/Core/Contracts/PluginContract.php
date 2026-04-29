@@ -43,4 +43,24 @@ interface PluginContract
      * @return array<string>
      */
     public function requires(): array;
+
+    /**
+     * Admin sidebar menu groups contributed by this plugin.
+     *
+     * Return an array of groups. Each group has:
+     *   'title'     => string — section heading shown in the sidebar
+     *   'adminOnly' => bool   — (optional, default false) hide from non-admin roles
+     *   'items'     => array  — list of nav items:
+     *       'label'   => string — link text
+     *       'route'   => string — named route for href
+     *       'pattern' => string — routeIs() pattern for active state
+     *       'icon'    => string — icon key for <x-admin.nav-item>
+     *
+     * @return array<int, array{
+     *     title: string,
+     *     adminOnly?: bool,
+     *     items: array<int, array{label: string, route: string, pattern: string, icon: string}>
+     * }>
+     */
+    public function adminMenu(): array;
 }

@@ -41,21 +41,21 @@
                 </x-admin.nav-item>
             </div>
 
-            {{-- Content --}}
-            @if (app(\App\Core\PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog'))
-            <div>
-                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Content</p>
-                <x-admin.nav-item :href="route('admin.articles.index')" :active="request()->routeIs('admin.articles.*')" icon="article">
-                    Articles
-                </x-admin.nav-item>
-                <x-admin.nav-item :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')" icon="folder">
-                    Categories
-                </x-admin.nav-item>
-                <x-admin.nav-item :href="route('admin.tags.index')" :active="request()->routeIs('admin.tags.*')" icon="tag">
-                    Tags
-                </x-admin.nav-item>
-            </div>
-            @endif
+            {{-- Plugin menu groups (each plugin defines its own sections) --}}
+            @foreach (app(\App\Core\PluginManager::class)->active() as $plugin)
+                @foreach ($plugin->adminMenu() as $group)
+                    @if (empty($group['adminOnly']) || Auth::user()->isAdmin())
+                    <div>
+                        <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">{{ $group['title'] }}</p>
+                        @foreach ($group['items'] as $item)
+                            <x-admin.nav-item :href="route($item['route'])" :active="request()->routeIs($item['pattern'])" :icon="$item['icon']">
+                                {{ $item['label'] }}
+                            </x-admin.nav-item>
+                        @endforeach
+                    </div>
+                    @endif
+                @endforeach
+            @endforeach
 
             {{-- Members --}}
             @if (Auth::user()->isAdmin())
@@ -64,24 +64,8 @@
                 <x-admin.nav-item :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" icon="users">
                     Users
                 </x-admin.nav-item>
-                @if (app(\App\Core\PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'membership'))
-                <x-admin.nav-item :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')" icon="payment">
-                    Payments
-                </x-admin.nav-item>
-                @endif
-            </div>
-
-            {{-- Configuration --}}
-            @if (app(\App\Core\PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'membership'))
-            <div>
-                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Configuration</p>
-                <x-admin.nav-item :href="route('admin.plans.index')" :active="request()->routeIs('admin.plans.*')" icon="plan">
-                    Plans
-                </x-admin.nav-item>
             </div>
             @endif
-
-            {{-- Platform --}}
             <div>
                 <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Platform</p>
                 <x-admin.nav-item :href="route('admin.plugins.index')" :active="request()->routeIs('admin.plugins.*')" icon="plugin">
@@ -94,7 +78,6 @@
                     Settings
                 </x-admin.nav-item>
             </div>
-            @endif
 
         </nav>
 

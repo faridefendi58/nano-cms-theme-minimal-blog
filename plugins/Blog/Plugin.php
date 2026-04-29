@@ -58,4 +58,21 @@ class Plugin implements PluginContract
     {
         return [];
     }
+
+    /**
+     * @return array<int, array{title: string, adminOnly?: bool, items: array<int, array{label: string, route: string, pattern: string, icon: string}>}>
+     */
+    public function adminMenu(): array
+    {
+        return [
+            [
+                'title' => 'Content',
+                'items' => [
+                    ['label' => 'Articles',   'route' => 'admin.articles.index',   'pattern' => 'admin.articles.*',   'icon' => 'article'],
+                    ['label' => 'Categories', 'route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'folder'],
+                    ['label' => 'Tags',       'route' => 'admin.tags.index',       'pattern' => 'admin.tags.*',       'icon' => 'tag'],
+                ],
+            ],
+        ];
+    }
 }

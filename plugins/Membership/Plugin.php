@@ -66,4 +66,21 @@ class Plugin implements PluginContract
     }
 
     public function deactivate(): void {}
+
+    /**
+     * @return array<int, array{title: string, adminOnly?: bool, items: array<int, array{label: string, route: string, pattern: string, icon: string}>}>
+     */
+    public function adminMenu(): array
+    {
+        return [
+            [
+                'title'     => 'Membership',
+                'adminOnly' => true,
+                'items'     => [
+                    ['label' => 'Payments', 'route' => 'admin.payments.index', 'pattern' => 'admin.payments.*', 'icon' => 'payment'],
+                    ['label' => 'Plans',    'route' => 'admin.plans.index',    'pattern' => 'admin.plans.*',    'icon' => 'plan'],
+                ],
+            ],
+        ];
+    }
 }
