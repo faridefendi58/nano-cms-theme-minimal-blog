@@ -74,6 +74,17 @@
                     Plans
                 </x-admin.nav-item>
             </div>
+
+            {{-- Platform --}}
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Platform</p>
+                <x-admin.nav-item :href="route('admin.plugins.index')" :active="request()->routeIs('admin.plugins.*')" icon="plugin">
+                    Plugins
+                </x-admin.nav-item>
+                <x-admin.nav-item :href="route('admin.themes.index')" :active="request()->routeIs('admin.themes.*')" icon="theme">
+                    Themes
+                </x-admin.nav-item>
+            </div>
             @endif
 
         </nav>

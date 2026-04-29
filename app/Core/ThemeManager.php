@@ -3,15 +3,70 @@
 namespace App\Core;
 
 use App\Core\Contracts\ThemeContract;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 
 class ThemeManager
 {
     private ?ThemeContract $resolved = null;
 
+    /** @var Collection<int, ThemeContract>|null */
+    private ?Collection $discovered = null;
+
+    /**
+     * Scan the themes/ directory and return every Theme.php instance found.
+     *
+     * @return Collection<int, ThemeContract>
+     */
+    public function discover(): Collection
+    {
+        if ($this->discovered !== null) {
+            return $this->discovered;
+        }
+
+        $themes   = collect();
+        $themesBase = base_path('themes');
+
+        if (! is_dir($themesBase)) {
+            $this->discovered = $themes;
+            return $themes;
+        }
+
+        foreach (scandir($themesBase) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            $themeFile = $themesBase . '/' . $entry . '/Theme.php';
+
+            if (! is_file($themeFile)) {
+                continue;
+            }
+
+            $class = "Themes\\" . $this->slugToClass($entry) . "\\Theme";
+
+            if (! class_exists($class)) {
+                require_once $themeFile;
+            }
+
+            if (class_exists($class)) {
+                /** @var ThemeContract $instance */
+                $instance = app($class);
+                $themes->push($instance);
+            }
+        }
+
+        $this->discovered = $themes;
+
+        return $themes;
+    }
+
     /**
      * Return the active ThemeContract instance.
-     * Resolves from config/platform.php → themes/{slug}/Theme.php.
+     * Checks the themes DB table first (when available), then falls back to
+     * config/platform.php → PLATFORM_THEME env var.
      * Falls back to a NullTheme (core views only) when no theme is configured.
      */
     public function active(): ThemeContract
@@ -20,7 +75,20 @@ class ThemeManager
             return $this->resolved;
         }
 
-        $slug = (string) config('platform.active_theme', '');
+        // Prefer the DB-stored active theme over the env var so the admin UI
+        // can switch themes without editing .env.
+        $slug = '';
+
+        if (Schema::hasTable('themes')) {
+            $slug = (string) DB::table('themes')
+                ->where('is_active', true)
+                ->value('slug');
+        }
+
+        // Fall back to the env-configured theme when the DB has no active record.
+        if ($slug === '') {
+            $slug = (string) config('platform.active_theme', '');
+        }
 
         if ($slug !== '') {
             $themeFile = base_path("themes/{$slug}/Theme.php");
@@ -42,6 +110,22 @@ class ThemeManager
         $this->resolved = new NullTheme();
 
         return $this->resolved;
+    }
+
+    /**
+     * Set a theme as the active one in the themes table.
+     * Deactivates all other themes. Resets the resolved cache.
+     */
+    public function activate(string $slug): void
+    {
+        DB::table('themes')->update(['is_active' => false, 'updated_at' => now()]);
+        DB::table('themes')
+            ->where('slug', $slug)
+            ->update(['is_active' => true, 'updated_at' => now()]);
+
+        // Reset cache so the next active() call re-resolves.
+        $this->resolved   = null;
+        $this->discovered = null;
     }
 
     /**

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PluginController as AdminPluginController;
+use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
@@ -56,6 +58,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
         Route::patch('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        // Plugin management
+        Route::get('/plugins', [AdminPluginController::class, 'index'])->name('plugins.index');
+        Route::post('/plugins/{slug}/toggle', [AdminPluginController::class, 'toggle'])->name('plugins.toggle');
+
+        // Theme management
+        Route::get('/themes', [AdminThemeController::class, 'index'])->name('themes.index');
+        Route::post('/themes/{slug}/activate', [AdminThemeController::class, 'activate'])->name('themes.activate');
     });
 });
 

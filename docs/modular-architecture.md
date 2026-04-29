@@ -1,6 +1,6 @@
 # Modular Platform Architecture
 
-**Status:** Phase 4 Complete  
+**Status:** Phase 5 Complete  
 **Author:** Senior Software Architect  
 **Goal:** Evolve TraderMentor into a reusable, theme-and-plugin-driven Laravel platform without breaking the current running application.
 
@@ -563,17 +563,17 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 **Tasks:**
 
-- [ ] 5.1 Create `Admin/PluginController.php` in core (not in any plugin)
+- [x] 5.1 Create `Admin/PluginController.php` in core (not in any plugin)
   - `index()` — list all discovered plugins with enabled/disabled state
   - `toggle(string $slug)` — enable or disable a plugin
-- [ ] 5.2 Create `Admin/ThemeController.php` in core
+- [x] 5.2 Create `Admin/ThemeController.php` in core
   - `index()` — list all discovered themes with active state
   - `activate(string $slug)` — set a theme as active (updates `config/platform.php` + cache)
-- [ ] 5.3 Create admin views: `resources/views/admin/plugins/index.blade.php`, `themes/index.blade.php`
-- [ ] 5.4 Add "Plugins" and "Themes" entries to admin sidebar navigation
-- [ ] 5.5 Implement route protection: these routes are `admin`-only, same as existing admin middleware
-- [ ] 5.6 Theme switching must trigger `php artisan view:clear` programmatically (can use `Artisan::call('view:clear')`)
-- [ ] 5.7 Add plugin dependency check: warn if disabling a plugin that another active plugin `requires()`
+- [x] 5.3 Create admin views: `resources/views/admin/plugins/index.blade.php`, `themes/index.blade.php`
+- [x] 5.4 Add "Plugins" and "Themes" entries to admin sidebar navigation
+- [x] 5.5 Implement route protection: these routes are `admin`-only, same as existing admin middleware
+- [x] 5.6 Theme switching must trigger `php artisan view:clear` programmatically (can use `Artisan::call('view:clear')`)
+- [x] 5.7 Add plugin dependency check: warn if disabling a plugin that another active plugin `requires()`
 
 **Deliverable:** Admin can manage the platform from the UI. Toggling a plugin disables its routes, views, and listeners without a code deploy.
 
@@ -667,7 +667,7 @@ Each plugin is approximately 1–3 days of work because the infrastructure (rout
 | 2 — Blog Plugin | Extract Article/Category/Tag into plugin | ~1d | No |
 | 3 — Membership Plugin | Extract Membership/Payment/Plan into plugin | ~1d | No |
 | ✅ 4 — Trader Mentor Theme | Move public views + assets into theme directory | ~1d | No |
-| 5 — Admin UI | Plugin/theme management in admin panel | ~4h | No |
+| ✅ 5 — Admin UI | Plugin/theme management in admin panel | ~4h | No |
 | 6 — New Deployment PoC | Spin up a plain blog site, validate modularity | ~2h | N/A |
 
 **Total estimated effort: ~4 days** for a fully modular, white-label platform.

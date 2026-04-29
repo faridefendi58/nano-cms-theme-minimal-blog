@@ -5,6 +5,7 @@ namespace Tests\Unit\Core;
 use App\Core\NullTheme;
 use App\Core\ThemeManager;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -15,6 +16,7 @@ class ThemeManagerTest extends TestCase
     #[Test]
     public function activeReturnsNullThemeWhenActiveThemeConfigIsEmpty(): void
     {
+        DB::table('themes')->update(['is_active' => false]);
         config(['platform.active_theme' => '']);
 
         $manager = new ThemeManager();
@@ -25,6 +27,7 @@ class ThemeManagerTest extends TestCase
     #[Test]
     public function activeReturnsNullThemeWhenConfiguredThemeClassDoesNotExist(): void
     {
+        DB::table('themes')->update(['is_active' => false]);
         config(['platform.active_theme' => 'nonexistent-theme']);
 
         $manager = new ThemeManager();
