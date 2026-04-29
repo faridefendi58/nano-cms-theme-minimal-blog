@@ -66,7 +66,7 @@ class Plugin implements PluginContract
     {
         return [
             [
-                'title' => 'Content',
+                'title' => 'Blog',
                 'items' => [
                     ['label' => 'Articles',   'route' => 'admin.articles.index',   'pattern' => 'admin.articles.*',   'icon' => 'article'],
                     ['label' => 'Categories', 'route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'folder'],

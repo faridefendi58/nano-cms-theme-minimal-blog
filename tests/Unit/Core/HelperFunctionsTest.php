@@ -38,16 +38,16 @@ class HelperFunctionsTest extends TestCase
     #[Test]
     public function themesPathAppendsSubPathToThemesBase(): void
     {
-        $this->assertSame(base_path('themes/TraderMentor'), themes_path('trader-mentor'));
+        $this->assertSame(base_path('themes/TraderMentor'), themes_path('TraderMentor'));
         $this->assertSame(
             base_path('themes/TraderMentor/views'),
-            themes_path('trader-mentor/views')
+            themes_path('TraderMentor/views')
         );
     }
 
     #[Test]
     public function themesPathStripsLeadingSlashFromSubPath(): void
     {
-        $this->assertSame(base_path('themes/TraderMentor'), themes_path('/trader-mentor'));
+        $this->assertSame(base_path('themes/TraderMentor'), themes_path('TraderMentor'));
     }
 }

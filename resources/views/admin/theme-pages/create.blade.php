@@ -40,7 +40,7 @@
                     <div>
                         <label for="slug" class="block text-sm font-semibold text-gray-700 mb-1.5">
                             Slug
-                            <span class="text-xs font-normal text-gray-400 ml-1">— used in the URL: /page/<em>slug</em></span>
+                            <span class="text-xs font-normal text-gray-400 ml-1">— used in the URL: /<em>slug</em></span>
                         </label>
                         <input
                             type="text"

@@ -90,7 +90,7 @@
                         <a href="{{ route('page.show', $page->slug) }}"
                            target="_blank"
                            class="text-xs text-indigo-600 hover:underline break-all">
-                            {{ url('/page/' . $page->slug) }}
+                            {{ route('page.show', $page->slug) }}
                         </a>
                     </div>
 
