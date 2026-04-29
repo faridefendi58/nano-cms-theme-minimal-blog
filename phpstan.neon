@@ -4,6 +4,8 @@ includes:
 parameters:
     paths:
         - app/
+        - plugins/
+        - themes/
 
     level: 6
 

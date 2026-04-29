@@ -3,14 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
-    public function test_profile_page_is_displayed(): void
+    #[Test]
+    public function profilePageIsDisplayed(): void
     {
         $user = User::factory()->create();
 
@@ -21,7 +23,8 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_profile_information_can_be_updated(): void
+    #[Test]
+    public function profileInformationCanBeUpdated(): void
     {
         $user = User::factory()->create();
 
@@ -43,7 +46,8 @@ class ProfileTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
+    #[Test]
+    public function emailVerificationStatusIsUnchangedWhenEmailAddressIsUnchanged(): void
     {
         $user = User::factory()->create();
 
@@ -61,7 +65,8 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    #[Test]
+    public function userCanDeleteTheirAccount(): void
     {
         $user = User::factory()->create();
 

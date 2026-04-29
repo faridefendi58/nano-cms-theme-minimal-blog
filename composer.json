@@ -23,8 +23,13 @@
         "squizlabs/php_codesniffer": "^4.0"
     },
     "autoload": {
+        "files": [
+            "app/Core/helpers.php"
+        ],
         "psr-4": {
             "App\\": "app/",
+            "Plugins\\": "plugins/",
+            "Themes\\": "themes/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
