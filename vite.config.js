@@ -7,6 +7,8 @@ export default defineConfig({
             input: [
                 'themes/trader-mentor/assets/css/app.css',
                 'themes/trader-mentor/assets/js/app.js',
+                'themes/minimal-blog/assets/css/app.css',
+                'themes/minimal-blog/assets/js/app.js',
             ],
             refresh: [
                 'themes/**/*.blade.php',

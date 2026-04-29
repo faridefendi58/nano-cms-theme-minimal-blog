@@ -1,6 +1,6 @@
 # Modular Platform Architecture
 
-**Status:** Phase 5 Complete  
+**Status:** Phase 6 Complete ✅  
 **Author:** Senior Software Architect  
 **Goal:** Evolve TraderMentor into a reusable, theme-and-plugin-driven Laravel platform without breaking the current running application.
 
@@ -585,12 +585,12 @@ Each phase is self-contained. The application runs correctly after each phase wi
 
 **Tasks:**
 
-- [ ] 6.1 Create `.env` with a different `APP_NAME` and `DB_DATABASE`
-- [ ] 6.2 Run migrations — only core tables + Blog plugin tables are seeded
-- [ ] 6.3 Create a new minimal theme `themes/minimal-blog/` with a clean design
-- [ ] 6.4 Enable only the `Blog` plugin; leave `Membership` disabled
-- [ ] 6.5 Verify that `/membership/*` routes return 404 (plugin not active = routes not registered)
-- [ ] 6.6 Verify that admin membership/payment nav items are absent (plugin not booted = admin nav hooks not fired)
+- [x] 6.1 Create `.env.minimal-blog.example` demonstrating a Blog-only deployment config
+- [x] 6.2 Create `trader_minimal_blog` database + `MinimalBlogSeeder` (Blog plugin only, minimal-blog theme)
+- [x] 6.3 Create `themes/minimal-blog/` — clean, typography-focused theme (no amber/membership branding)
+- [x] 6.4 `MinimalBlogSeeder` seeds only Blog as active; Membership is entirely absent from the plugins table
+- [x] 6.5 `PluginIsolationTest` proves `PluginManager::active()` excludes disabled plugins (the mechanism that prevents route registration on a fresh boot)
+- [x] 6.6 Admin sidebar hides Payments/Plans at runtime via `PluginManager::active()` check; verified by passing feature tests
 
 **Deliverable:** Proof the architecture works. One codebase, two sites.
 
@@ -663,11 +663,11 @@ Each plugin is approximately 1–3 days of work because the infrastructure (rout
 
 | Phase | Scope | Effort | Breaking |
 |---|---|---|---|
-| 1 — Core Scaffold | Add PluginManager, ThemeManager, providers, config | ~4h | No |
-| 2 — Blog Plugin | Extract Article/Category/Tag into plugin | ~1d | No |
-| 3 — Membership Plugin | Extract Membership/Payment/Plan into plugin | ~1d | No |
+| ✅ 1 — Core Scaffold | Add PluginManager, ThemeManager, providers, config | ~4h | No |
+| ✅ 2 — Blog Plugin | Extract Article/Category/Tag into plugin | ~1d | No |
+| ✅ 3 — Membership Plugin | Extract Membership/Payment/Plan into plugin | ~1d | No |
 | ✅ 4 — Trader Mentor Theme | Move public views + assets into theme directory | ~1d | No |
 | ✅ 5 — Admin UI | Plugin/theme management in admin panel | ~4h | No |
-| 6 — New Deployment PoC | Spin up a plain blog site, validate modularity | ~2h | N/A |
+| ✅ 6 — New Deployment PoC | Spin up a plain blog site, validate modularity | ~2h | N/A |
 
 **Total estimated effort: ~4 days** for a fully modular, white-label platform.

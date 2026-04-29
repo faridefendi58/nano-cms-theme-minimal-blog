@@ -62,18 +62,22 @@
                 <x-admin.nav-item :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" icon="users">
                     Users
                 </x-admin.nav-item>
+                @if (app(\App\Core\PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'membership'))
                 <x-admin.nav-item :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')" icon="payment">
                     Payments
                 </x-admin.nav-item>
+                @endif
             </div>
 
             {{-- Configuration --}}
+            @if (app(\App\Core\PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'membership'))
             <div>
                 <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Configuration</p>
                 <x-admin.nav-item :href="route('admin.plans.index')" :active="request()->routeIs('admin.plans.*')" icon="plan">
                     Plans
                 </x-admin.nav-item>
             </div>
+            @endif
 
             {{-- Platform --}}
             <div>
