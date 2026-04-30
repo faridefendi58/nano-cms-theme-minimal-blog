@@ -34,11 +34,13 @@
         @if ($iconUrl ?? false)
             <link rel="icon" href="{{ $iconUrl }}">
         @endif
+        <x-analytics-head />
 
         {{-- FOUC prevention: apply dark class before CSS loads --}}
         <script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}})()</script>
     </head>
     <body class="font-sans antialiased bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        <x-analytics-body />
         <div class="min-h-screen">
             @include('layouts.navigation')
 

@@ -19,8 +19,10 @@
     @if ($iconUrl ?? false)
         <link rel="icon" href="{{ $iconUrl }}">
     @endif
+    <x-analytics-head />
 </head>
 <body class="font-sans antialiased bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 overflow-x-hidden">
+<x-analytics-body />
 
 {{-- NAVIGATION --}}
 @include('layouts.navigation')

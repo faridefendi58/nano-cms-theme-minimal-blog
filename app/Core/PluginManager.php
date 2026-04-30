@@ -133,12 +133,36 @@ class PluginManager
 
     /**
      * Enable or disable a plugin without uninstalling it.
+     * On first enable the plugin row is created and install() is called.
      */
     public function toggle(string $slug, bool $active): void
     {
-        DB::table('plugins')
-            ->where('slug', $slug)
-            ->update(['is_active' => $active, 'updated_at' => now()]);
+        $plugin = $this->discover()->first(fn (PluginContract $p) => $p->slug() === $slug);
+
+        if ($plugin === null) {
+            return;
+        }
+
+        $exists = DB::table('plugins')->where('slug', $slug)->exists();
+
+        if (! $exists && $active) {
+            // First-time activation: run install callback and insert the row.
+            $plugin->install();
+
+            DB::table('plugins')->insert([
+                'slug'         => $slug,
+                'name'         => $plugin->name(),
+                'version'      => $plugin->version(),
+                'is_active'    => true,
+                'installed_at' => now(),
+                'created_at'   => now(),
+                'updated_at'   => now(),
+            ]);
+        } else {
+            DB::table('plugins')
+                ->where('slug', $slug)
+                ->update(['is_active' => $active, 'updated_at' => now()]);
+        }
 
         // Reset cache so next call to active() re-queries.
         $this->discovered = null;
