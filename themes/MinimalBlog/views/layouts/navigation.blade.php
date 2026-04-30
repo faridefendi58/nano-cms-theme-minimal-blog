@@ -1,11 +1,24 @@
 <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl border-b border-gray-100 dark:border-white/5 transition-colors"
      x-data="{ open: false }">
+    @php
+        $themeManager = app(\App\Core\ThemeManager::class);
+        $logoPath    = $themeManager->getSetting('minimal-blog', 'logo_path');
+        $logoUrl     = $logoPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($logoPath) : null;
+        $customItems = $themeManager->getSetting('minimal-blog', 'nav_items') ?? [];
+        $customItems = is_array($customItems) ? $customItems : (json_decode($customItems, true) ?: []);
+    @endphp
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
         {{-- Brand --}}
         <a href="{{ url('/') }}"
-           class="font-extrabold text-lg bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent shrink-0 hover:opacity-80 transition-opacity">
-            {{ config('app.name') }}
+           class="shrink-0 hover:opacity-80 transition-opacity">
+            @if ($logoUrl)
+                <img src="{{ $logoUrl }}" alt="{{ config('app.name') }}" class="h-8 w-auto object-contain">
+            @else
+                <span class="font-extrabold text-lg bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
+                    {{ config('app.name') }}
+                </span>
+            @endif
         </a>
 
         {{-- Desktop links --}}
@@ -20,6 +33,15 @@
                     Articles
                 </a>
             @endif
+
+            {{-- Custom nav items from admin --}}
+            @foreach ($customItems as $navItem)
+                <a href="{{ $navItem['url'] }}"
+                   @if (!empty($navItem['open_new_tab'])) target="_blank" rel="noopener noreferrer" @endif
+                   class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->is(ltrim($navItem['url'], '/')) ? 'text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/5' }}">
+                    {{ $navItem['label'] }}
+                </a>
+            @endforeach
 
             <div class="w-px h-5 bg-gray-200 dark:bg-white/10 mx-2"></div>
 
@@ -79,6 +101,13 @@
         @if (Route::has('articles.index'))
             <a href="{{ route('articles.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Articles</a>
         @endif
+        @foreach ($customItems as $navItem)
+            <a href="{{ $navItem['url'] }}"
+               @if (!empty($navItem['open_new_tab'])) target="_blank" rel="noopener noreferrer" @endif
+               class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+                {{ $navItem['label'] }}
+            </a>
+        @endforeach
         @auth
             <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors">Dashboard</a>
         @else

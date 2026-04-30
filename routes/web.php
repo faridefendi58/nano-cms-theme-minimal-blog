@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PluginController as AdminPluginController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
+use App\Http\Controllers\Admin\ThemeCustomizeController as AdminThemeCustomizeController;
 use App\Http\Controllers\Admin\ThemePagesController as AdminThemePagesController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\PageController;
@@ -62,6 +63,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Site settings
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
         Route::patch('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+
+        // Theme customization workspace (identity + menu), nested under themes
+        Route::get('/themes/{themeSlug}/customize', [AdminThemeCustomizeController::class, 'index'])
+            ->name('theme-customize.index');
+        Route::get('/themes/{themeSlug}/customize/identity', [AdminThemeCustomizeController::class, 'identity'])
+            ->name('theme-customize.identity');
+        Route::post('/themes/{themeSlug}/customize/identity', [AdminThemeCustomizeController::class, 'updateIdentity'])
+            ->name('theme-customize.identity.update');
+        Route::get('/themes/{themeSlug}/customize/menu', [AdminThemeCustomizeController::class, 'menu'])
+            ->name('theme-customize.menu');
+        Route::post('/themes/{themeSlug}/customize/menu', [AdminThemeCustomizeController::class, 'updateMenu'])
+            ->name('theme-customize.menu.update');
     });
 });
 

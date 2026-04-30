@@ -241,6 +241,54 @@ class ThemeManager
     }
 
     /**
+     * Get a value from the theme's settings JSON column.
+     * Returns $default when the theme row does not exist or the key is absent.
+     */
+    public function getSetting(string $slug, string $key, mixed $default = null): mixed
+    {
+        try {
+            if (! Schema::hasTable('themes')) {
+                return $default;
+            }
+
+            $raw = DB::table('themes')->where('slug', $slug)->value('settings');
+
+            if ($raw === null) {
+                return $default;
+            }
+
+            /** @var array<string, mixed> $settings */
+            $settings = json_decode((string) $raw, true);
+
+            return $settings[$key] ?? $default;
+        } catch (\Exception) {
+            return $default;
+        }
+    }
+
+    /**
+     * Persist a value into the theme's settings JSON column.
+     * Passing null removes the key.
+     */
+    public function setSetting(string $slug, string $key, mixed $value): void
+    {
+        $raw = DB::table('themes')->where('slug', $slug)->value('settings');
+
+        /** @var array<string, mixed> $settings */
+        $settings = $raw !== null ? (json_decode((string) $raw, true) ?: []) : [];
+
+        if ($value === null) {
+            unset($settings[$key]);
+        } else {
+            $settings[$key] = $value;
+        }
+
+        DB::table('themes')
+            ->where('slug', $slug)
+            ->update(['settings' => json_encode($settings), 'updated_at' => now()]);
+    }
+
+    /**
      * Convert a kebab-case slug into a PascalCase class name segment.
      * e.g. "trader-mentor" → "TraderMentor"
      */

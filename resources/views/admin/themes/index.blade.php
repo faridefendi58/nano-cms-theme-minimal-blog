@@ -76,19 +76,24 @@
                     {{-- Action --}}
                     <div class="mt-auto border-t border-gray-100 px-5 py-3 flex gap-2">
                         @if ($isActive)
-                            <a href="{{ route('admin.theme-pages.index', $theme->slug()) }}"
+                            <a href="{{ route('admin.theme-customize.index', $theme->slug()) }}"
                                class="flex-1 text-center rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 transition">
-                                Manage Pages
+                                Customize
                             </a>
                         @else
                             <form method="POST" action="{{ route('admin.themes.activate', $theme->slug()) }}" class="flex-1">
                                 @csrf
                                 <button type="submit"
                                         class="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 transition"
-                                        onclick="return confirm('Switch to \"{{ $theme->name() }}\"? The view cache will be cleared.')">
+                                        onclick="return confirm('Switch to &quot;{{ $theme->name() }}&quot;? The view cache will be cleared.')">
                                     Activate
                                 </button>
                             </form>
+                            <a href="{{ route('admin.theme-customize.index', $theme->slug()) }}"
+                               class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition"
+                               title="Customize this theme">
+                                Customize
+                            </a>
                         @endif
                     </div>
                 </div>
