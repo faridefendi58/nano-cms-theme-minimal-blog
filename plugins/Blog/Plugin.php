@@ -49,6 +49,16 @@ class Plugin implements PluginContract
             'articles',
             fn (User $model) => $model->hasMany(Article::class, 'author_id'),
         );
+
+        View::composer('welcome', function (\Illuminate\View\View $view): void {
+            $view->with('latestArticles', Article::with('author')
+                ->where('status', \Plugins\Blog\Enums\ArticleStatus::Published)
+                ->whereNotNull('published_at')
+                ->where('published_at', '<=', now())
+                ->orderByDesc('published_at')
+                ->limit(3)
+                ->get());
+        });
     }
 
     public function deactivate(): void {}
