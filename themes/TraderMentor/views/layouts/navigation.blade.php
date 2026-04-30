@@ -1,3 +1,10 @@
+@php
+    $themeManager = app(\App\Core\ThemeManager::class);
+    $logoPath     = $themeManager->getSetting('trader-mentor', 'logo_path');
+    $logoUrl      = $logoPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($logoPath) : null;
+    $rawItems     = $themeManager->getSetting('trader-mentor', 'nav_items', []);
+    $customItems  = is_array($rawItems) ? $rawItems : [];
+@endphp
 <nav x-data="{ open: false, scrolled: false }"
      x-init="window.addEventListener('scroll', () => { scrolled = window.scrollY > 20 })"
      :class="scrolled ? 'nav-scrolled' : ''"
@@ -10,12 +17,16 @@
             <div class="flex items-center">
                 <div class="shrink-0 flex items-center">
                     <a href="{{ url('/') }}" class="flex items-center gap-2 group">
-                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30 group-hover:shadow-amber-500/50 transition-shadow">
-                            <svg class="w-4 h-4 text-gray-950" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M3 17l4-8 4 4 4-6 4 10H3z"/>
-                            </svg>
-                        </span>
-                        <span class="font-bold text-gray-900 dark:text-white text-lg tracking-tight">TraderMentor</span>
+                        @if ($logoUrl)
+                            <img src="{{ $logoUrl }}" alt="{{ config('app.name') }}" class="h-8 w-auto object-contain">
+                        @else
+                            <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30 group-hover:shadow-amber-500/50 transition-shadow">
+                                <svg class="w-4 h-4 text-gray-950" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M3 17l4-8 4 4 4-6 4 10H3z"/>
+                                </svg>
+                            </span>
+                            <span class="font-bold text-gray-900 dark:text-white text-lg tracking-tight">TraderMentor</span>
+                        @endif
                     </a>
                 </div>
 
@@ -24,6 +35,13 @@
                        class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->is('/') ? 'text-amber-500 dark:text-amber-400' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5' }}">
                         Home
                     </a>
+                    @foreach ($customItems as $navItem)
+                        <a href="{{ $navItem['url'] }}"
+                           {{ !empty($navItem['open_new_tab']) ? 'target=_blank rel=noopener' : '' }}
+                           class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">
+                            {{ $navItem['label'] }}
+                        </a>
+                    @endforeach
                     @foreach (app(\App\Core\PluginManager::class)->active() as $plugin)
                         @foreach ($plugin->navMenu() as $item)
                             @if (empty($item['authOnly']))
@@ -138,6 +156,13 @@
          class="hidden sm:hidden bg-white/95 dark:bg-gray-950/95 backdrop-blur border-t border-gray-200 dark:border-white/5">
         <div class="pt-2 pb-3 space-y-1 px-4">
             <a href="{{ url('/') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Home</a>
+            @foreach ($customItems as $navItem)
+                <a href="{{ $navItem['url'] }}"
+                   {{ !empty($navItem['open_new_tab']) ? 'target=_blank rel=noopener' : '' }}
+                   class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+                    {{ $navItem['label'] }}
+                </a>
+            @endforeach
             @foreach (app(\App\Core\PluginManager::class)->active() as $plugin)
                 @foreach ($plugin->navMenu() as $item)
                     @if (empty($item['authOnly']))

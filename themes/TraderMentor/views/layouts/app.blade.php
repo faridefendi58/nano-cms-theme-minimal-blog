@@ -27,6 +27,13 @@
 
         {{-- CSS (critical path) --}}
         @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
+        @php
+            $iconPath = app(\App\Core\ThemeManager::class)->getSetting('trader-mentor', 'icon_path');
+            $iconUrl  = $iconPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($iconPath) : null;
+        @endphp
+        @if ($iconUrl ?? false)
+            <link rel="icon" href="{{ $iconUrl }}">
+        @endif
 
         {{-- FOUC prevention: apply dark class before CSS loads --}}
         <script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}})()</script>

@@ -12,6 +12,13 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet"></noscript>
     @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
+    @php
+        $iconPath = app(\App\Core\ThemeManager::class)->getSetting('trader-mentor', 'icon_path');
+        $iconUrl  = $iconPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($iconPath) : null;
+    @endphp
+    @if ($iconUrl ?? false)
+        <link rel="icon" href="{{ $iconUrl }}">
+    @endif
 </head>
 <body class="font-sans antialiased bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 overflow-x-hidden">
 
