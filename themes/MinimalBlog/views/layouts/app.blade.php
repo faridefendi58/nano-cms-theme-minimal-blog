@@ -4,63 +4,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <x-seo-head :seo="$seo ?? null" />
+    <script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}})()</script>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet"></noscript>
     @themeVite(['themes/MinimalBlog/assets/css/app.css', 'themes/MinimalBlog/assets/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-white text-gray-900">
+<body class="font-sans antialiased bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100" x-data>
 
-    <header class="border-b border-gray-100">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-            <a href="{{ url('/') }}" class="text-base font-bold tracking-tight text-gray-900 hover:text-indigo-600 transition-colors">
-                {{ config('app.name') }}
-            </a>
-
-            <nav class="flex items-center gap-5 text-sm">
-                <a href="{{ url('/') }}"
-                   class="{{ request()->is('/') ? 'text-indigo-600 font-medium' : 'text-gray-500 hover:text-gray-900 transition-colors' }}">
-                    Home
-                </a>
-                <a href="{{ route('articles.index') }}"
-                   class="{{ request()->routeIs('articles.*') ? 'text-indigo-600 font-medium' : 'text-gray-500 hover:text-gray-900 transition-colors' }}">
-                    Articles
-                </a>
-                @auth
-                    <a href="{{ route('dashboard') }}"
-                       class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
-                        Dashboard
-                    </a>
-                @else
-                    <a href="{{ route('login') }}"
-                       class="text-gray-500 hover:text-gray-900 transition-colors">
-                        Log in
-                    </a>
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}"
-                           class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors">
-                            Sign up
-                        </a>
-                    @endif
-                @endauth
-            </nav>
-        </div>
-    </header>
+    @include('layouts.navigation')
 
     @isset($header)
-        <div class="border-b border-gray-100 bg-gray-50">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+        <div class="bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
                 {{ $header }}
             </div>
         </div>
     @endisset
 
-    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
         {{ $slot }}
     </main>
 
-    <footer class="border-t border-gray-100 mt-16">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 text-center text-sm text-gray-400">
-            &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+    <footer class="mt-16">
+        <div class="h-px bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500"></div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <a href="{{ url('/') }}"
+                   class="font-extrabold text-base bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
+                    {{ config('app.name') }}
+                </a>
+                <nav class="flex items-center gap-6 text-sm text-gray-400">
+                    @if (Route::has('articles.index'))
+                        <a href="{{ route('articles.index') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition-colors">Articles</a>
+                    @endif
+                    @guest
+                        <a href="{{ route('login') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition-colors">Log in</a>
+                    @endguest
+                </nav>
+                <p class="text-xs text-gray-400">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+            </div>
         </div>
     </footer>
 
