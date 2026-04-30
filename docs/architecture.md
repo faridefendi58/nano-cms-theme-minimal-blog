@@ -1,6 +1,8 @@
 # Architecture
 
-This document describes the system design, data models, routing, and business logic of the TraderMentor platform.
+This document describes the system design, core data models, routing, and business logic of the **Nano CMS** platform.
+
+For the plugin/theme engine, contracts, and hook system see [modular-architecture.md](modular-architecture.md).
 
 ---
 
@@ -8,14 +10,14 @@ This document describes the system design, data models, routing, and business lo
 
 1. [Overview](#overview)
 2. [Directory Structure](#directory-structure)
-3. [Database Schema](#database-schema)
-4. [Enums](#enums)
-5. [Models](#models)
-6. [Routes](#routes)
+3. [Core Database Schema](#core-database-schema)
+4. [Core Enums](#core-enums)
+5. [Core Models](#core-models)
+6. [Core Routes](#core-routes)
 7. [Controllers](#controllers)
 8. [Policies](#policies)
 9. [Middleware](#middleware)
-10. [Services](#services)
+10. [Core Services](#core-services)
 11. [Frontend Architecture](#frontend-architecture)
 12. [SEO](#seo)
 
@@ -23,20 +25,28 @@ This document describes the system design, data models, routing, and business lo
 
 ## Overview
 
-TraderMentor is a **full-stack Laravel 13 MVC** application. There is no API layer or SPA — all rendering is server-side Blade with Alpine.js for lightweight client-side interactivity.
+Nano CMS is a **modular, white-label Laravel 13 platform**. There is no API layer or SPA — all rendering is server-side Blade with Alpine.js for lightweight client-side interactivity.
 
-**Core user flows:**
+The platform is split into three layers:
 
-```
-Guest → Register → Verify Email → Upload Payment Proof → Admin Approves → Active Member
-                                                                              ↓
-                                                              Access premium articles
-```
+| Layer | Location | Responsibility |
+|---|---|---|
+| **Core** | `app/` | Users, auth, settings, plugin/theme engine |
+| **Plugins** | `plugins/` | Vertical features: Blog, Membership, etc. |
+| **Themes** | `themes/` | Public-facing look and feel |
 
 **Role hierarchy:**
 
 ```
 guest < member < author < admin
+```
+
+**Plugin boot flow:**
+
+```
+Request → AppServiceProvider → PluginServiceProvider (discovers + boots active plugins)
+                             → ThemeServiceProvider (prepends active theme view path)
+        → Plugin::boot() registers its own routes, views, policies, and event listeners
 ```
 
 ---
@@ -45,43 +55,57 @@ guest < member < author < admin
 
 ```
 app/
-  Enums/              PHP 8.1 backed string enums
+  Core/
+    Contracts/
+      PluginContract.php    Interface every plugin must implement
+      ThemeContract.php     Interface every theme must implement
+    PluginManager.php       Discovers, activates, and boots plugins
+    ThemeManager.php        Resolves and applies the active theme
+    HookDispatcher.php      Thin wrapper around Laravel Event for plugin hooks
+  Enums/                    Core platform enums (Role, MembershipStatus)
   Http/
-    Controllers/
-      Admin/          Admin panel controllers
-      Auth/           Breeze auth controllers
-    Requests/         Form request validation classes
-    Middleware/       Custom middleware (RoleMiddleware)
-  Models/             Eloquent models
-  Policies/           Authorization policies
-  Services/           Business logic (ArticleService, PaymentService, DashboardStatsService)
+    Controllers/            Core controllers only (Dashboard, Profile, Sitemap, Admin)
+    Middleware/             RoleMiddleware
+    Requests/               Core form requests
+  Models/                   Core models (User, Setting, Page)
+  Policies/                 Core authorization policies
   Providers/
     AppServiceProvider.php
-config/               Laravel configuration files
+    PluginServiceProvider.php   Discovers and boots all active plugins
+    ThemeServiceProvider.php    Prepends active theme view path; registers @themeVite directive
+  Seo/
+    SeoData.php
+    SeoService.php
+  Services/
+    SettingsService.php
+    Admin/                  Admin-specific services (e.g. DashboardStatsService)
+  View/Components/          Core Blade components (x-seo-head, x-app-layout, etc.)
+
+plugins/
+  Blog/                     Blog feature plugin (articles, categories, tags)
+  Membership/               Membership/subscription plugin (plans, payments, access gating)
+
+themes/
+  TraderMentor/             Financial mentorship theme (requires Blog + Membership plugins)
+  MinimalBlog/              Clean typography-focused blog-only theme
+
+config/
+  platform.php              active_theme slug; per-plugin overrides
+  app.php / auth.php / ...  Standard Laravel config
+
 database/
-  factories/          Model factories (UserFactory)
-  migrations/         All schema migrations
+  migrations/               Core migrations (users, plugins, themes, settings, pages, cache, jobs)
   seeders/
-resources/
-  css/app.css         Tailwind + custom utilities
-  js/app.js           Alpine.js store setup
-  views/
-    admin/            Admin panel Blade views
-    articles/         Public article views
-    auth/             Authentication views
-    components/       Reusable Blade components
-    layouts/          Base layout files
-    membership/       Membership views
-    profile/          Profile views
+
+resources/views/            Core views only (auth, dashboard, profile, admin/plugins, admin/themes)
 routes/
-  web.php             All HTTP routes
-  auth.php            Breeze auth routes (auto-included)
-  console.php         Artisan command routes
+  web.php                   Core routes; plugin routes are loaded by each Plugin::boot()
+  auth.php                  Breeze auth routes
 ```
 
 ---
 
-## Database Schema
+## Core Database Schema
 
 ### users
 
@@ -97,64 +121,70 @@ routes/
 | remember_token | string nullable | |
 | created_at / updated_at | timestamps | |
 
-### articles
+### plugins
+
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| slug | varchar(100) unique | snake_case identifier, e.g. `blog` |
+| name | varchar(150) | Human-readable name |
+| version | varchar(20) | Semantic version |
+| is_active | tinyint(1) | Whether the plugin is enabled |
+| installed_at | timestamp | |
+| settings | JSON nullable | Per-plugin config overrides |
+| created_at / updated_at | timestamps | |
+
+### themes
+
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| slug | varchar(100) unique | e.g. `trader-mentor` |
+| name | varchar(150) | |
+| version | varchar(20) | |
+| is_active | tinyint(1) | Only one theme should be active at a time |
+| installed_at | timestamp | |
+| settings | JSON nullable | |
+| created_at / updated_at | timestamps | |
+
+### settings
+
+A flat key/value store for platform-wide configuration managed via the admin panel.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| key | string unique | Dot-notation key, e.g. `site.name` |
+| value | text nullable | |
+| created_at / updated_at | timestamps | |
+
+### pages
+
+Static CMS pages managed via the admin panel.
 
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| author_id | FK → users | cascade on delete |
 | title | string | |
-| slug | string unique | URL identifier |
-| content | longText | raw text, HTML-escaped on render |
-| excerpt | string(500) nullable | short summary |
-| is_premium | boolean | default: false |
-| status | enum | draft, published — default: draft |
-| published_at | timestamp nullable | controls visibility |
+| slug | string unique | |
+| content | longText | |
+| is_published | boolean | default: false |
 | created_at / updated_at | timestamps | |
 
-Indices: `(status, published_at)`, `author_id`
+### Supporting tables (framework defaults)
 
-### memberships
+- **password_reset_tokens**, **sessions**
+- **cache**, **cache_locks**, **jobs**, **job_batches**, **failed_jobs**
 
-| Column | Type | Notes |
-|---|---|---|
-| id | bigint PK | |
-| user_id | FK → users | cascade on delete |
-| status | enum | pending, active, expired — default: pending |
-| start_date | date nullable | set on approval |
-| end_date | date nullable | set on approval |
-| created_at / updated_at | timestamps | |
+### Plugin-owned tables
 
-Index: `(user_id, status)`
-
-### payments
-
-| Column | Type | Notes |
-|---|---|---|
-| id | bigint PK | |
-| user_id | FK → users | cascade on delete |
-| membership_id | FK → memberships nullable | null on delete |
-| amount | decimal(10,2) | |
-| proof | string | storage path to uploaded image/PDF |
-| status | enum | pending, approved, rejected — default: pending |
-| notes | text nullable | admin rejection/review notes |
-| reviewed_by | FK → users nullable | null on delete |
-| reviewed_at | timestamp nullable | |
-| created_at / updated_at | timestamps | |
-
-Index: `(user_id, status)`
-
-### Supporting tables (Breeze defaults)
-
-- **password_reset_tokens** — `(email PK, token, created_at)`
-- **sessions** — `(id PK, user_id indexed, ip_address, user_agent, payload, last_activity)`
-- **cache**, **cache_locks**, **jobs**, **job_batches**, **failed_jobs** — Laravel framework tables
+Plugin-specific tables (e.g. `articles`, `memberships`, `payments`, `plans`) are managed by their respective plugin's migrations under `plugins/{Name}/database/migrations/`. See each plugin's own documentation or migration files.
 
 ---
 
-## Enums
+## Core Enums
 
-All enums are PHP 8.1 backed string enums located in `app/Enums/`.
+All core enums are PHP 8.1 backed string enums in `app/Enums/`.
 
 ### Role
 
@@ -165,6 +195,8 @@ Author = 'author'
 Admin  = 'admin'
 ```
 
+Used on the `users` table. Controls access to the admin panel, content creation, and plugin-gated features.
+
 ### MembershipStatus
 
 ```php
@@ -172,40 +204,19 @@ Inactive = 'inactive'
 Active   = 'active'
 ```
 
-Stored on the `users` table as a convenience column, updated in sync with the `memberships` table.
+Stored on `users.membership_status` as a convenience column, kept in sync by the Membership plugin.
 
-### ArticleStatus
-
-```php
-Draft     = 'draft'
-Published = 'published'
-```
-
-### SubscriptionStatus
-
-```php
-Pending = 'pending'
-Active  = 'active'
-Expired = 'expired'
-```
-
-Stored on the `memberships` table.
-
-### PaymentStatus
-
-```php
-Pending  = 'pending'
-Approved = 'approved'
-Rejected = 'rejected'
-```
+> Plugin-specific enums (e.g. `ArticleStatus`, `PaymentStatus`, `SubscriptionStatus`) live in their respective plugin's `Enums/` directory.
 
 ---
 
-## Models
+## Core Models
 
 ### User
 
 **File:** `app/Models/User.php`
+
+The only model that lives in core. Every plugin references `App\Models\User`.
 
 Key helper methods:
 
@@ -219,52 +230,35 @@ Key helper methods:
 | `hasActiveMembership()` | bool | membership_status === Active |
 | `canAccessPremiumContent()` | bool | active membership AND role is Member/Author/Admin |
 
-Relationships: `articles()` (HasMany), `membership()` (HasOne latest), `memberships()` (HasMany), `payments()` (HasMany)
+**Dynamic plugin relationships** — plugins register additional relationships on `User` at boot time via `User::resolveRelationUsing()` rather than adding them to the core model directly:
+
+```php
+// Registered by Blog plugin in Plugin::boot()
+User::resolveRelationUsing('articles', fn($user) => $user->hasMany(Article::class, 'author_id'));
+
+// Registered by Membership plugin in Plugin::boot()
+User::resolveRelationUsing('membership', fn($user) => $user->hasOne(Membership::class)->latestOfMany());
+User::resolveRelationUsing('memberships', fn($user) => $user->hasMany(Membership::class));
+User::resolveRelationUsing('payments', fn($user) => $user->hasMany(Payment::class));
+```
 
 Implements `MustVerifyEmail`.
 
----
+### Setting
 
-### Article
+**File:** `app/Models/Setting.php`
 
-**File:** `app/Models/Article.php`
+Simple key/value model. Use `SettingsService` to read/write settings rather than querying this model directly.
 
-Key scopes:
+### Page
 
-| Scope | Description |
-|---|---|
-| `published()` | status=Published AND published_at ≤ now() |
-| `free()` | is_premium = false |
+**File:** `app/Models/Page.php`
 
-Key methods: `isPublished()`, `isDraft()`
-
-**Important:** No `tags` or `category` columns exist. The article type (Free/Premium) is the only categorisation at this stage.
+Static CMS pages. Scopes: `published()`.
 
 ---
 
-### Membership
-
-**File:** `app/Models/Membership.php`
-
-Relationships: `user()` (BelongsTo), `payments()` (HasMany)
-
-Key methods: `isActive()`, `isPending()`
-
----
-
-### Payment
-
-**File:** `app/Models/Payment.php`
-
-Relationships: `user()` (BelongsTo), `membership()` (BelongsTo), `reviewer()` (BelongsTo User via `reviewed_by`)
-
-Key methods: `isPending()`, `isApproved()`
-
-The `proof` column stores a filesystem path (relative to the configured disk). Access via `Storage::disk()->path($payment->proof)`.
-
----
-
-## Routes
+## Core Routes
 
 ### Public
 
@@ -272,28 +266,15 @@ The `proof` column stores a filesystem path (relative to the configured disk). A
 |---|---|---|---|
 | GET | `/` | Closure (welcome view) | — |
 | GET | `/sitemap.xml` | `SitemapController` | — |
-| GET | `/articles` | `ArticleController@index` | `articles.index` |
-| GET | `/articles/{article:slug}` | `ArticleController@show` | `articles.show` |
 
-### Authenticated (middleware: `auth`)
+> Plugin routes (e.g. `/articles`, `/membership`) are registered by each plugin's `Plugin::boot()` and are only active when the plugin is enabled.
+
+### Authenticated (middleware: `auth`, `verified`)
 
 | Method | URI | Controller | Name |
 |---|---|---|---|
 | GET | `/dashboard` | Closure | `dashboard` |
-| GET | `/membership` | `MembershipController@show` | `membership.show` |
-| GET | `/membership/upload` | `MembershipController@create` | `membership.create` |
-| POST | `/membership/upload` | `MembershipController@store` | `membership.store` |
 | GET/PATCH/DELETE | `/profile` | `ProfileController` | `profile.*` |
-
-### Author / Admin only (middleware: `auth`, `role:author,admin`)
-
-| Method | URI | Controller | Name |
-|---|---|---|---|
-| GET | `/articles/create` | `ArticleController@create` | `articles.create` |
-| POST | `/articles` | `ArticleController@store` | `articles.store` |
-| GET | `/articles/{article:slug}/edit` | `ArticleController@edit` | `articles.edit` |
-| PUT | `/articles/{article:slug}` | `ArticleController@update` | `articles.update` |
-| DELETE | `/articles/{article:slug}` | `ArticleController@destroy` | `articles.destroy` |
 
 ### Admin only (prefix: `/admin`, middleware: `auth`, `role:admin`)
 
@@ -304,13 +285,12 @@ The `proof` column stores a filesystem path (relative to the configured disk). A
 | GET | `/admin/users/{user}/edit` | `Admin\UserController@edit` | `admin.users.edit` |
 | PATCH | `/admin/users/{user}` | `Admin\UserController@update` | `admin.users.update` |
 | DELETE | `/admin/users/{user}` | `Admin\UserController@destroy` | `admin.users.destroy` |
-| GET | `/admin/articles` | `Admin\ArticleController@index` | `admin.articles.index` |
-| DELETE | `/admin/articles/{article}` | `Admin\ArticleController@destroy` | `admin.articles.destroy` |
-| GET | `/admin/payments` | `Admin\PaymentController@index` | `admin.payments.index` |
-| GET | `/admin/payments/{payment}` | `Admin\PaymentController@show` | `admin.payments.show` |
-| GET | `/admin/payments/{payment}/proof` | `Admin\PaymentController@proof` | `admin.payments.proof` |
-| PATCH | `/admin/payments/{payment}/approve` | `Admin\PaymentController@approve` | `admin.payments.approve` |
-| PATCH | `/admin/payments/{payment}/reject` | `Admin\PaymentController@reject` | `admin.payments.reject` |
+| GET/POST | `/admin/settings` | `Admin\SettingsController` | `admin.settings.*` |
+| GET/POST/DELETE | `/admin/pages` | `Admin\PageController` | `admin.pages.*` |
+| GET | `/admin/plugins` | `Admin\PluginController@index` | `admin.plugins.index` |
+| POST | `/admin/plugins/{slug}/toggle` | `Admin\PluginController@toggle` | `admin.plugins.toggle` |
+| GET | `/admin/themes` | `Admin\ThemeController@index` | `admin.themes.index` |
+| POST | `/admin/themes/{slug}/activate` | `Admin\ThemeController@activate` | `admin.themes.activate` |
 
 ### Auth (Laravel Breeze — `routes/auth.php`)
 
@@ -322,41 +302,40 @@ Login, register, password reset, email verification, password confirmation.
 
 ### Public
 
-**`ArticleController`** — lists and displays articles. The `show()` method fetches `$related` articles (same author, published, limit 3; falls back to latest 3 overall if empty) and passes them to the view.
-
-**`SitemapController`** — invokable, returns XML sitemap of published free articles.
+**`SitemapController`** — invokable, returns XML sitemap. Collects URLs from core and from active plugins via the `sitemap:urls` hook event.
 
 ### Authenticated
-
-**`MembershipController`** — shows current membership status and payment history; handles payment proof upload via `PaymentService`.
 
 **`ProfileController`** — profile update, password change, account deletion.
 
 ### Admin
 
-**`Admin\DashboardController`** — invokable, uses `DashboardStatsService` to aggregate counts and recent activity.
+**`Admin\DashboardController`** — invokable, uses `DashboardStatsService` to aggregate counts and widget data. Plugins contribute widgets via the `admin:dashboard.widgets` hook.
 
 **`Admin\UserController`** — CRUD for users. Prevents admins from demoting or deleting their own account.
 
-**`Admin\ArticleController`** — read + delete articles across all authors.
+**`Admin\SettingsController`** — reads and writes platform settings via `SettingsService`.
 
-**`Admin\PaymentController`** — review payment proofs. `proof()` streams the file inline. `approve()` activates the membership and syncs `users.membership_status`. `reject()` expires the membership.
+**`Admin\PageController`** — CRUD for static CMS pages.
+
+**`Admin\PluginController`** — lists all discovered plugins with their active state. `toggle()` enables or disables a plugin (checks for dependency conflicts before disabling).
+
+**`Admin\ThemeController`** — lists all discovered themes. `activate()` switches the active theme, clears the view cache (`Artisan::call('view:clear')`), and updates `config/platform.php`.
 
 ---
 
 ## Policies
 
-### ArticlePolicy
+Core authorization policies live in `app/Policies/`. Plugins register their own policies inside `Plugin::boot()`.
 
-**File:** `app/Policies/ArticlePolicy.php`
+### PagePolicy
 
 | Method | Logic |
 |---|---|
-| `before(User)` | Admins bypass all checks (return true) |
-| `view(?User, Article)` | Published articles are public; premium articles require `canAccessPremiumContent()` |
-| `create(User)` | Author or admin |
-| `update(User, Article)` | Own article only (author), or admin via `before()` |
-| `delete(User, Article)` | Own article only (author), or admin via `before()` |
+| `view(?User, Page)` | Published pages are public |
+| `create(User)` | Admin only |
+| `update(User, Page)` | Admin only |
+| `delete(User, Page)` | Admin only |
 
 ---
 
@@ -375,29 +354,37 @@ Registered as `role` alias in `AppServiceProvider` (or bootstrap).
 
 ---
 
-## Services
+## Core Services
 
-**`ArticleService`** — handles article creation and update, including slug generation and `published_at` logic.
+**`SettingsService`** — reads/writes platform settings from the `settings` table with a cache layer.
 
-**`PaymentService`** — handles payment proof storage and membership record creation.
+**`DashboardStatsService`** — aggregates admin dashboard statistics (user counts, active plugin list, theme info). Plugins add their own widget data via the `admin:dashboard.widgets` hook.
 
-**`DashboardStatsService`** — aggregates statistics for the admin dashboard (user counts, payment counts by status, article counts, etc.).
+**`SeoService`** — shared SEO utility used by core and plugins to build `SeoData` objects for the `<x-seo-head>` component.
 
 ---
 
 ## Frontend Architecture
 
-### Theme system
+### Theme-driven rendering
 
-Dark/light mode is driven by the `dark` class on `<html>`. Tailwind is configured with `darkMode: 'class'`.
+All public-facing views are owned by the active theme. The `ThemeServiceProvider` prepends the active theme's view path ahead of plugin view paths:
 
-**FOUC prevention** — every standalone page layout (e.g. `layouts/guest.blade.php`, `welcome.blade.php`) includes this inline script **before** the CSS `<link>`:
+1. `themes/{active-theme}/views/` — overrides everything
+2. `plugins/{Plugin}/resources/views/` — plugin default views
+3. `resources/views/` — core fallback views
+
+### Dark/light mode
+
+Dark mode is driven by the `dark` class on `<html>`. Tailwind is configured with `darkMode: 'class'`.
+
+**FOUC prevention** — every standalone page layout includes this inline script **before** the CSS `<link>`:
 
 ```html
 <script>(function(){if(localStorage.getItem('theme')!=='light'){document.documentElement.classList.add('dark');}})()</script>
 ```
 
-**Alpine store** — defined in `resources/js/app.js`:
+**Alpine store** — defined in the active theme's `app.js`:
 
 ```js
 Alpine.store('theme', {
@@ -410,25 +397,23 @@ Alpine.store('theme', {
 
 Toggle in templates: `@click="$store.theme.toggle()"`
 
-### Custom CSS utilities (`resources/css/app.css`)
+### Theme assets
 
-| Class | Purpose |
-|---|---|
-| `.bg-grid-light` | Subtle CSS grid overlay — light mode backgrounds |
-| `.bg-grid-dark` | Subtle CSS grid overlay — dark mode backgrounds |
-| `.line-clamp-3` | Truncate text to 3 lines (webkit) |
-| `.nav-scrolled` | Nav backdrop-blur + theme-aware background on scroll |
+Each theme compiles its own CSS/JS bundle. `vite.config.js` reads the `VITE_THEME` environment variable to resolve the active theme's entry points.
 
-Dark mode pagination overrides are also defined here.
+The `@themeVite` Blade directive replaces `@vite` and auto-resolves assets from the active theme's manifest:
+
+```blade
+@themeVite(['css/app.css', 'js/app.js'])
+```
 
 ### Layouts
 
 | File | Used by |
 |---|---|
-| `layouts/app.blade.php` | All authenticated + article pages |
-| `layouts/guest.blade.php` | Auth pages (login, register, etc.) |
-| `components/layouts/admin.blade.php` | Admin panel pages |
-| `welcome.blade.php` | Public homepage (standalone) |
+| `themes/{theme}/views/layouts/app.blade.php` | All authenticated + plugin public pages |
+| `themes/{theme}/views/layouts/guest.blade.php` | Auth pages |
+| `resources/views/components/layouts/admin.blade.php` | Admin panel (core-owned, not theme-overrideable) |
 
 ### Alpine.js patterns
 
@@ -441,6 +426,6 @@ Dark mode pagination overrides are also defined here.
 
 ## SEO
 
-- **`<x-seo-head>`** component — renders `<title>`, `<meta name="description">`, Open Graph and Twitter Card tags. Accepts `$seo` object.
-- **Sitemap** — `/sitemap.xml` via `SitemapController`. Includes all published free articles.
-- **Schema.org** microdata — `itemscope`/`itemprop` attributes on `<article>` in the article detail view (`articles/show.blade.php`).
+- **`<x-seo-head>`** component — renders `<title>`, `<meta name="description">`, Open Graph, and Twitter Card tags. Accepts a `$seo` (`SeoData`) object.
+- **Sitemap** — `/sitemap.xml` via `SitemapController`. Collects URLs from active plugins via the `sitemap:urls` hook.
+- **Schema.org** microdata — applied by plugin views (e.g. Blog's `show.blade.php`) using `itemscope`/`itemprop` attributes.

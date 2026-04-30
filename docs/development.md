@@ -1,6 +1,6 @@
 # Development Guide
 
-Standards, workflow, and rules for contributing to TraderMentor.
+Standards, workflow, and rules for contributing to **Nano CMS**.
 
 ---
 
@@ -33,16 +33,16 @@ Standards, workflow, and rules for contributing to TraderMentor.
 ## Local Setup
 
 ```bash
-git clone <repo-url> trader && cd trader
+git clone <repo-url> nano && cd nano
 composer setup        # installs deps, sets up .env, migrates, builds assets
 ```
 
 Edit `.env`:
 
 ```
-APP_NAME=TraderMentor
+APP_NAME=Nano CMS
 APP_URL=http://localhost:8000
-DB_DATABASE=trader
+DB_DATABASE=nano
 DB_USERNAME=root
 DB_PASSWORD=your_password
 ```
@@ -97,7 +97,7 @@ php artisan view:clear
 
 ### PHP — PHPStan Level 6
 
-- All code in `app/` is analysed at PHPStan level 6 with Larastan
+- All code in `app/` and `plugins/` is analysed at PHPStan level 6 with Larastan
 - Run: `composer stan`
 - Config: `phpstan.neon` — `treatPhpDocTypesAsCertain: false`
 - No suppression of errors with `@phpstan-ignore` unless absolutely unavoidable; document why
@@ -163,7 +163,7 @@ public function articles(): HasMany
 
 ### Enums
 
-All domain enums live in `app/Enums/` as backed string enums:
+Core enums live in `app/Enums/`. Plugin-specific enums live in `plugins/{Name}/Enums/`. All are backed string enums:
 
 ```php
 enum ArticleStatus: string
@@ -275,17 +275,9 @@ Blade components in `resources/views/components/`:
 
 ### Accent color
 
-The primary accent is **amber → orange gradient**:
+The accent palette is **theme-defined**. Each theme declares its own primary color in `theme.json` and implements it in its CSS. The active theme's stylesheet overrides any framework defaults.
 
-```
-from-amber-400 to-orange-500
-```
-
-Hover: `hover:from-amber-300 hover:to-orange-400`
-
-Shadow: `shadow-amber-500/20`
-
-Avoid using Tailwind's default indigo/blue (Breeze defaults) — replace with amber.
+When building a new theme, avoid Breeze's default indigo/blue unless it fits the design. Define custom utilities in the theme's `assets/css/app.css` under `@layer utilities`.
 
 ### Build
 
@@ -442,13 +434,13 @@ composer stan && composer cs && composer test && npm run build
 
 ---
 
-### 7. File storage path for payment proofs
+### 7. Plugin file storage paths
 
-The `proof` column stores the storage-relative path. To stream files:
+Plugins that store uploaded files (e.g. the Membership plugin's payment proofs) store storage-relative paths. To stream files:
 
 ```php
-$path = storage_path('app/' . $payment->proof);
-// Or: Storage::disk('local')->path($payment->proof)
+$path = storage_path('app/' . $model->file_column);
+// Or: Storage::disk('local')->path($model->file_column)
 ```
 
-In `AdminPaymentController@proof`, files are streamed inline with detected MIME type — do not serve raw public URLs.
+Always stream private files via a controller action with detected MIME type — do not serve raw public URLs.

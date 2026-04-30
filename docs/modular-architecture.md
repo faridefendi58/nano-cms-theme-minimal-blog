@@ -1,8 +1,7 @@
-# Modular Platform Architecture
+# Nano CMS — Platform Architecture
 
-**Status:** Phase 6 Complete ✅  
 **Author:** Senior Software Architect  
-**Goal:** Evolve TraderMentor into a reusable, theme-and-plugin-driven Laravel platform without breaking the current running application.
+**Status:** Implemented ✅
 
 ---
 
@@ -10,41 +9,38 @@
 
 1. [Vision](#1-vision)
 2. [Design Principles](#2-design-principles)
-3. [Current State vs Target State](#3-current-state-vs-target-state)
-4. [Directory Structure (Target)](#4-directory-structure-target)
-5. [Core Concepts](#5-core-concepts)
-   - [Plugin Contract](#51-plugin-contract)
-   - [Theme Contract](#52-theme-contract)
-   - [Hook System (Events)](#53-hook-system-events)
-   - [Plugin Manager](#54-plugin-manager)
-   - [Theme Manager](#55-theme-manager)
-6. [Database Design](#6-database-design)
-7. [View Resolution Strategy](#7-view-resolution-strategy)
-8. [Asset Strategy](#8-asset-strategy)
-9. [Phased Execution Plan](#9-phased-execution-plan)
-   - [Phase 1 — Core Scaffold](#phase-1--core-scaffold-no-breaking-changes)
-   - [Phase 2 — Blog Plugin](#phase-2--blog-plugin)
-   - [Phase 3 — Membership Plugin](#phase-3--membership-plugin)
-   - [Phase 4 — Trader Mentor Theme](#phase-4--trader-mentor-theme)
-   - [Phase 5 — Plugin & Theme Admin UI](#phase-5--plugin--theme-admin-ui)
-   - [Phase 6 — First New Deployment](#phase-6--first-new-deployment-proof-of-concept)
-10. [What Stays in Core](#10-what-stays-in-core)
-11. [Migration Strategy (zero downtime)](#11-migration-strategy-zero-downtime)
-12. [Risks & Trade-offs](#12-risks--trade-offs)
-13. [Future Plugin Ideas](#13-future-plugin-ideas)
+3. [Directory Structure](#3-directory-structure)
+4. [Core Concepts](#4-core-concepts)
+   - [Plugin Contract](#41-plugin-contract)
+   - [Theme Contract](#42-theme-contract)
+   - [Hook System (Events)](#43-hook-system-events)
+   - [Plugin Manager](#44-plugin-manager)
+   - [Theme Manager](#45-theme-manager)
+5. [Database Design](#5-database-design)
+6. [View Resolution Strategy](#6-view-resolution-strategy)
+7. [Asset Strategy](#7-asset-strategy)
+8. [What Stays in Core](#8-what-stays-in-core)
+9. [Risks & Trade-offs](#9-risks--trade-offs)
+10. [Future Plugin Ideas](#10-future-plugin-ideas)
 
 ---
 
 ## 1. Vision
 
-Transform this Laravel application into a **white-label platform** where:
+Nano CMS is a **white-label Laravel platform** where:
 
 - The **core** handles users, auth, settings, routing scaffolding, and the plugin/theme engine.
-- **Plugins** add vertical features: Blog, Membership, E-commerce, Trading Signals, etc.
+- **Plugins** add vertical features: Blog, Membership, E-commerce, etc.
 - **Themes** control the entire public-facing look and feel without touching plugin logic.
 - Deploying a *new site* means: pick a theme, enable plugins, configure — done.
 
-The current TraderMentor site becomes **instance 1**: `Trader Mentor Theme` + `Blog Plugin` + `Membership Plugin`.
+**Example deployments on the same codebase:**
+
+| Site | Theme | Plugins |
+|---|---|---|
+| TraderMentor | `trader-mentor` | Blog, Membership |
+| MinimalBlog | `minimal-blog` | Blog only |
+| Any new site | Custom theme | Any combination |
 
 ---
 
@@ -57,56 +53,11 @@ The current TraderMentor site becomes **instance 1**: `Trader Mentor Theme` + `B
 | **Core stays dumb** | Core knows about the plugin/theme system but has zero knowledge of Blog or Membership concepts |
 | **Themes are view-only** | A theme does not contain business logic — only Blade views, CSS/JS assets, and layout config |
 | **Plugins own their data** | Each plugin ships with its own migrations, factories, and seeders |
-| **Backward compatibility** | Every phase is a non-breaking refactor of existing code; the site stays live throughout |
 | **Single entry point** | One `web.php` that auto-loads plugin routes; plugins do not need to be manually wired into routes |
 
 ---
 
-## 3. Current State vs Target State
-
-### Current
-```
-app/
-├── Http/Controllers/       # Blog + Membership + Admin all mixed
-├── Models/                 # Article, Membership, Payment, Plan, User all in one namespace
-├── Services/               # ArticleService, MembershipService, PaymentService flat list
-resources/views/
-├── articles/               # Blog views
-├── membership/             # Membership views
-├── admin/articles/         # Admin blog views
-├── admin/payments/         # Admin membership views
-routes/web.php              # All routes in one file
-```
-
-### Target
-```
-plugins/
-├── Blog/
-│   ├── Plugin.php          # Manifest + boot logic
-│   ├── Http/Controllers/
-│   ├── Models/
-│   ├── Services/
-│   ├── routes/web.php
-│   ├── resources/views/    # Default (theme-overrideable) views
-│   └── database/
-├── Membership/
-│   ├── Plugin.php
-│   └── ...same structure...
-themes/
-├── trader-mentor/
-│   ├── Theme.php           # Manifest
-│   ├── views/              # Overrides resources/views/ + plugin default views
-│   │   ├── layouts/
-│   │   ├── blog/
-│   │   └── membership/
-│   └── assets/             # Theme-specific CSS/JS (compiled into public/themes/)
-app/                        # Core only: User, Auth, Settings, PluginManager, ThemeManager
-resources/views/            # Core views: dashboard, profile, welcome
-```
-
----
-
-## 4. Directory Structure (Target)
+## 3. Directory Structure
 
 ```
 /
@@ -118,12 +69,12 @@ resources/views/            # Core views: dashboard, profile, welcome
 │   │   ├── PluginManager.php
 │   │   ├── ThemeManager.php
 │   │   └── HookDispatcher.php
-│   ├── Http/Controllers/      # Core only (Dashboard, Profile, Sitemap)
-│   ├── Models/                # Core only (User)
+│   ├── Http/Controllers/      # Core only (Dashboard, Profile, Sitemap, Admin)
+│   ├── Models/                # Core only (User, Setting, Page)
 │   ├── Providers/
 │   │   ├── AppServiceProvider.php
-│   │   ├── PluginServiceProvider.php   # NEW — discovers + boots all plugins
-│   │   └── ThemeServiceProvider.php    # NEW — loads active theme views
+│   │   ├── PluginServiceProvider.php   # Discovers + boots all active plugins
+│   │   └── ThemeServiceProvider.php    # Loads active theme views; @themeVite directive
 │   └── ...
 │
 ├── plugins/
@@ -164,7 +115,7 @@ resources/views/            # Core views: dashboard, profile, welcome
 │       ├── Http/Controllers/
 │       ├── Models/           # Membership, Payment, Plan
 │       ├── Services/         # MembershipService, PaymentService
-│       ├── Enums/            # MembershipStatus, PaymentStatus, SubscriptionStatus
+│       ├── Enums/            # PaymentStatus, SubscriptionStatus
 │       ├── routes/web.php
 │       ├── resources/views/
 │       ├── database/
@@ -172,36 +123,42 @@ resources/views/            # Core views: dashboard, profile, welcome
 │           └── membership.php
 │
 ├── themes/
-│   └── trader-mentor/
+│   ├── TraderMentor/
+│   │   ├── Theme.php
+│   │   ├── views/
+│   │   │   ├── layouts/
+│   │   │   │   ├── app.blade.php
+│   │   │   │   └── guest.blade.php
+│   │   │   ├── welcome.blade.php
+│   │   │   ├── blog/                  # Overrides Blog plugin default views
+│   │   │   │   ├── index.blade.php
+│   │   │   │   └── show.blade.php
+│   │   │   └── membership/            # Overrides Membership plugin default views
+│   │   │       ├── plans.blade.php
+│   │   │       └── show.blade.php
+│   │   ├── assets/
+│   │   │   ├── css/app.css
+│   │   │   └── js/app.js
+│   │   └── theme.json
+│   │
+│   └── MinimalBlog/
 │       ├── Theme.php
 │       ├── views/
-│       │   ├── layouts/
-│       │   │   ├── app.blade.php
-│       │   │   └── guest.blade.php
-│       │   ├── welcome.blade.php
-│       │   ├── blog/                  # Overrides Blog plugin default views
-│       │   │   ├── index.blade.php
-│       │   │   └── show.blade.php
-│       │   └── membership/            # Overrides Membership plugin default views
-│       │       ├── plans.blade.php
-│       │       └── show.blade.php
 │       ├── assets/
-│       │   ├── css/app.css
-│       │   └── js/app.js
 │       └── theme.json
 │
 ├── config/
 │   ├── platform.php   # active_theme, plugin settings
 │   └── ...
 │
-└── resources/views/   # Core views only (dashboard, profile, auth partials)
+└── resources/views/   # Core views only (dashboard, profile, auth, admin partials)
 ```
 
 ---
 
-## 5. Core Concepts
+## 4. Core Concepts
 
-### 5.1 Plugin Contract
+### 4.1 Plugin Contract
 
 Every plugin must implement this interface:
 
@@ -236,7 +193,7 @@ interface PluginContract
 }
 ```
 
-### 5.2 Theme Contract
+### 4.2 Theme Contract
 
 ```php
 // app/Core/Contracts/ThemeContract.php
@@ -255,7 +212,7 @@ interface ThemeContract
 }
 ```
 
-### 5.3 Hook System (Events)
+### 4.3 Hook System (Events)
 
 Plugins communicate via Laravel Events — no direct coupling.
 
@@ -283,7 +240,7 @@ Event::listen(
 
 This is how Membership can gate Blog content without Blog knowing about Membership.
 
-### 5.4 Plugin Manager
+### 4.4 Plugin Manager
 
 ```php
 // app/Core/PluginManager.php
@@ -307,7 +264,7 @@ class PluginManager
 }
 ```
 
-### 5.5 Theme Manager
+### 4.5 Theme Manager
 
 ```php
 // app/Core/ThemeManager.php
@@ -327,7 +284,7 @@ class ThemeManager
 
 ---
 
-## 6. Database Design
+## 5. Database Design
 
 Two new core tables manage the plugin registry:
 
@@ -363,7 +320,7 @@ All existing plugin-owned tables (articles, memberships, plans, payments, etc.) 
 
 ---
 
-## 7. View Resolution Strategy
+## 6. View Resolution Strategy
 
 This is the critical mechanism that makes themes work cleanly.
 
@@ -393,7 +350,7 @@ All plugin views use `@extends('layouts.app')` — the theme's layout is picked 
 
 ---
 
-## 8. Asset Strategy
+## 7. Asset Strategy
 
 **Approach:** each theme compiles its own CSS/JS bundle.
 
@@ -420,183 +377,7 @@ This replaces `@vite([...])` and auto-resolves assets from the active theme's ma
 
 ---
 
-## 9. Phased Execution Plan
-
-Each phase is self-contained. The application runs correctly after each phase with no broken features.
-
----
-
-### Phase 1 — Core Scaffold (no breaking changes)
-
-**Goal:** Add the modular infrastructure alongside existing code. Nothing moves yet.
-
-**Tasks:**
-
-- [x] 1.1 Create `app/Core/Contracts/PluginContract.php`
-- [x] 1.2 Create `app/Core/Contracts/ThemeContract.php`
-- [x] 1.3 Create `app/Core/PluginManager.php` (discovery + boot, no DB yet)
-- [x] 1.4 Create `app/Core/ThemeManager.php` (reads `config/platform.php`)
-- [x] 1.5 Create `app/Core/HookDispatcher.php` (thin wrapper around Laravel Event)
-- [x] 1.6 Create `app/Providers/PluginServiceProvider.php` — register + boot active plugins
-- [x] 1.7 Create `app/Providers/ThemeServiceProvider.php` — prepend theme view path
-- [x] 1.8 Register both providers in `bootstrap/providers.php`
-- [x] 1.9 Create `config/platform.php` with `active_theme = 'trader-mentor'` and `plugins = []`
-- [x] 1.10 Create migration: `create_plugins_table` + `create_themes_table`
-- [x] 1.11 Add helper function `plugins_path(string $path = '')` → resolves to `base_path('plugins/' . $path)`
-- [x] 1.12 Add `ThemeServiceProvider` to prepend `resources/views` (core fallback) — ensures nothing breaks before themes exist
-- [x] 1.13 Write tests: `PluginManagerTest` (discovery finds nothing gracefully), `ThemeManagerTest` (active returns fallback)
-
-**Deliverable:** App runs identically. Foundation exists. Zero visible change.
-
----
-
-### Phase 2 — Blog Plugin
-
-**Goal:** Move all Blog code (articles, categories, tags) out of `app/` and into `plugins/Blog/`.
-
-**Tasks:**
-
-- [x] 2.1 Create `plugins/Blog/` directory skeleton (see structure above)
-- [x] 2.2 Create `plugins/Blog/Plugin.php` implementing `PluginContract`
-- [x] 2.3 Move (copy first, verify, then delete) models:
-  - `app/Models/Article.php` → `plugins/Blog/Models/Article.php`
-  - `app/Models/Category.php` → `plugins/Blog/Models/Category.php`
-  - `app/Models/Tag.php` → `plugins/Blog/Models/Tag.php`
-  - Update namespace to `Plugins\Blog\Models\`
-- [x] 2.4 Move enum `app/Enums/ArticleStatus.php` → `plugins/Blog/Enums/ArticleStatus.php`
-- [x] 2.5 Move services: `ArticleService.php` → `plugins/Blog/Services/`
-- [x] 2.6 Move controllers:
-  - `ArticleController.php` → `plugins/Blog/Http/Controllers/`
-  - `Admin/ArticleController.php` → `plugins/Blog/Http/Controllers/Admin/`
-  - `Admin/CategoryController.php` → `plugins/Blog/Http/Controllers/Admin/`
-  - `Admin/TagController.php` → `plugins/Blog/Http/Controllers/Admin/`
-- [x] 2.7 Move requests: `StoreArticleRequest`, `UpdateArticleRequest` → `plugins/Blog/Http/Requests/`
-- [x] 2.8 Move policy: `ArticlePolicy.php` → `plugins/Blog/Policies/`
-- [x] 2.9 Create `plugins/Blog/routes/web.php` — extract article + admin article routes from `routes/web.php`
-- [x] 2.10 Move views to `plugins/Blog/resources/views/` (flat view names: `index`, `show`, `admin/index`, `admin/create`, `admin/edit`, `admin/_form`)
-- [x] 2.11 Move migrations into `plugins/Blog/database/migrations/` — they still run via the Blog plugin's `boot()` or via `migrate --path`
-- [x] 2.12 In `Plugin::boot()` register: routes, view namespace (`blog`), policy, admin nav hook
-- [x] 2.13 Update all `view('articles.xxx')` calls → `view('blog::xxx')`, update all `@extends`/`@include` accordingly
-- [x] 2.14 Add `use` statements in any core file that referenced `App\Models\Article` → `Plugins\Blog\Models\Article`
-- [x] 2.15 Update `User` model relationship: `articles()` either moved or replaced with a lazy-loaded dynamic relation via the Blog plugin (see note below)
-- [x] 2.16 Run full test suite, fix any namespace regressions
-- [x] 2.17 Add `blog` entry to `plugins` table (seeded as active)
-
-> **Note on User ↔ Article:** The `User` model in core should not know about the `Article` model in a plugin. Two options: (a) use a dynamic relationship registered by the Blog plugin in its `boot()` via `User::resolveRelationUsing()` — this is the cleanest Laravel approach; (b) keep a thin `HasArticles` trait in core that is conditionally included. Option (a) is preferred.
-
-**Deliverable:** `/articles` works. Admin articles work. All article code lives in `plugins/Blog/`.
-
----
-
-### Phase 3 — Membership Plugin
-
-**Goal:** Move all Membership/Payment/Plan code into `plugins/Membership/`.
-
-**Tasks:**
-
-- [x] 3.1 Create `plugins/Membership/` skeleton
-- [x] 3.2 Create `plugins/Membership/Plugin.php`
-- [x] 3.3 Move models: `Membership`, `Payment`, `Plan` → `plugins/Membership/Models/`
-- [x] 3.4 Move enums: `PaymentStatus`, `SubscriptionStatus`, `PlanFeature` → `plugins/Membership/Enums/` (`MembershipStatus` stays in core — it is a `users` table column cast)
-- [x] 3.5 Move services: `MembershipService`, `PaymentService` → `plugins/Membership/Services/`
-- [x] 3.6 Move controllers:
-  - `MembershipController` → `plugins/Membership/Http/Controllers/`
-  - `Admin/PaymentController` → `plugins/Membership/Http/Controllers/Admin/`
-  - `Admin/PlanController` → `plugins/Membership/Http/Controllers/Admin/`
-- [x] 3.7 Move requests: `SubmitPaymentProofRequest`, `StorePlanRequest`, `UpdatePlanRequest` → `plugins/Membership/Http/Requests/`
-- [x] 3.8 Create `plugins/Membership/routes/web.php` — extract `/membership/*` + admin payment + admin plan routes
-- [x] 3.9 Move views to `plugins/Membership/resources/views/`
-- [x] 3.10 Move migrations to `plugins/Membership/database/migrations/`
-- [x] 3.11 Move seeder: `PlanSeeder` uses updated `Plugins\Membership` namespace; `MembershipPluginSeeder` created
-- [x] 3.12 Content gating via `canAccessPremiumContent()` on User (uses core `membership_status` column — already decoupled)
-- [x] 3.13 Register dynamic User relationships from Membership plugin: `membership()`, `memberships()`, `payments()`
-- [x] 3.14 The `Role` enum and `MembershipStatus` enum stay in core `app/Enums/`
-- [x] 3.15 Run full test suite — 46/46 passing, PHPStan 0 errors, PHPCS clean
-
-**Deliverable:** `/membership/*` works. Admin payments + plans work. Membership code lives in `plugins/Membership/`.
-
----
-
-### Phase 4 — Trader Mentor Theme
-
-**Goal:** Move the current public-facing frontend into `themes/TraderMentor/` so it can be swapped.
-
-**Tasks:**
-
-- [x] 4.1 Create `themes/TraderMentor/` skeleton
-- [x] 4.2 Create `themes/TraderMentor/Theme.php` implementing `ThemeContract`
-- [x] 4.3 Create `themes/TraderMentor/theme.json`:
-  ```json
-  {
-    "name": "Trader Mentor",
-    "slug": "trader-mentor",
-    "version": "1.0.0",
-    "description": "Financial mentorship and trading education theme",
-    "accent": "#f59e0b",
-    "plugins_required": ["blog", "membership"]
-  }
-  ```
-- [x] 4.4 Copy (not move) public-facing views into `themes/TraderMentor/views/`:
-  - `resources/views/layouts/app.blade.php` → `themes/TraderMentor/views/layouts/app.blade.php`
-  - `resources/views/layouts/guest.blade.php` → `themes/TraderMentor/views/layouts/guest.blade.php`
-  - `resources/views/welcome.blade.php` → `themes/TraderMentor/views/welcome.blade.php`
-  - `plugins/Blog/resources/views/index.blade.php` → `themes/TraderMentor/views/blog/index.blade.php`
-  - `plugins/Blog/resources/views/show.blade.php` → `themes/TraderMentor/views/blog/show.blade.php`
-  - `plugins/Membership/resources/views/plans.blade.php` → `themes/TraderMentor/views/membership/plans.blade.php`
-  - … (all public-facing plugin views)
-- [x] 4.5 Strip theme-specific styling from plugin default views (plugin defaults become plain/minimal Blade)
-- [x] 4.6 Move `resources/css/app.css` + `resources/js/app.js` → `themes/TraderMentor/assets/`
-- [x] 4.7 Update `vite.config.js` to dynamically resolve entry points from the active theme
-- [x] 4.8 Implement `@themeVite` Blade directive in `ThemeServiceProvider`
-- [x] 4.9 Update all layouts to use `@themeVite` instead of `@vite`
-- [x] 4.10 Activate `ThemeManager` to prepend theme view path ahead of plugin view paths
-- [x] 4.11 Verify every public page still renders identically
-- [x] 4.12 Add `trader-mentor` entry to `themes` table (seeded as active)
-
-**Deliverable:** The site looks identical. The entire frontend now lives in `themes/TraderMentor/`. Creating a new theme only requires adding a new directory under `themes/` and setting it as active.
-
----
-
-### Phase 5 — Plugin & Theme Admin UI
-
-**Goal:** Admins can enable/disable plugins and switch themes from the admin panel without touching code.
-
-**Tasks:**
-
-- [x] 5.1 Create `Admin/PluginController.php` in core (not in any plugin)
-  - `index()` — list all discovered plugins with enabled/disabled state
-  - `toggle(string $slug)` — enable or disable a plugin
-- [x] 5.2 Create `Admin/ThemeController.php` in core
-  - `index()` — list all discovered themes with active state
-  - `activate(string $slug)` — set a theme as active (updates `config/platform.php` + cache)
-- [x] 5.3 Create admin views: `resources/views/admin/plugins/index.blade.php`, `themes/index.blade.php`
-- [x] 5.4 Add "Plugins" and "Themes" entries to admin sidebar navigation
-- [x] 5.5 Implement route protection: these routes are `admin`-only, same as existing admin middleware
-- [x] 5.6 Theme switching must trigger `php artisan view:clear` programmatically (can use `Artisan::call('view:clear')`)
-- [x] 5.7 Add plugin dependency check: warn if disabling a plugin that another active plugin `requires()`
-
-**Deliverable:** Admin can manage the platform from the UI. Toggling a plugin disables its routes, views, and listeners without a code deploy.
-
----
-
-### Phase 6 — First New Deployment (Proof of Concept)
-
-**Goal:** Deploy the *same codebase* as a completely different site (e.g. a simple blog with no membership) using only configuration.
-
-**Tasks:**
-
-- [x] 6.1 Create `.env.minimal-blog.example` demonstrating a Blog-only deployment config
-- [x] 6.2 Create `trader_minimal_blog` database + `MinimalBlogSeeder` (Blog plugin only, minimal-blog theme)
-- [x] 6.3 Create `themes/MinimalBlog/` — clean, typography-focused theme (no amber/membership branding)
-- [x] 6.4 `MinimalBlogSeeder` seeds only Blog as active; Membership is entirely absent from the plugins table
-- [x] 6.5 `PluginIsolationTest` proves `PluginManager::active()` excludes disabled plugins (the mechanism that prevents route registration on a fresh boot)
-- [x] 6.6 Admin sidebar hides Payments/Plans at runtime via `PluginManager::active()` check; verified by passing feature tests
-
-**Deliverable:** Proof the architecture works. One codebase, two sites.
-
----
-
-## 10. What Stays in Core
+## 8. What Stays in Core
 
 The following **never** move to a plugin or theme — they belong to the platform itself:
 
@@ -615,59 +396,31 @@ The following **never** move to a plugin or theme — they belong to the platfor
 
 ---
 
-## 11. Migration Strategy (zero downtime)
-
-The refactor is done in place — we are not creating a new repository. The strategy:
-
-1. **Always copy first, verify, then delete.** Move code in two commits: `[copy]` and `[delete original]`.
-2. **Add namespace aliases in `app/` during transition.** While Blog is being extracted, add `class_alias()` calls in `AppServiceProvider` so any code referencing `App\Models\Article` still works until all references are updated.
-3. **Feature flags.** Each phase can be toggled via `config/platform.php`. If Phase 2 is unstable, set `plugins: []` and the app falls back to the original `routes/web.php`.
-4. **Run `composer stan` + `composer cs` + full test suite after each phase** before merging.
-5. **Database migrations never move.** Existing migration files stay where they are. Plugin migrations are only used for *new* plugin-owned tables going forward. The `plugins/Blog/database/migrations/` directory contains symlinks or references for documentation — the actual files are not re-run.
-
----
-
-## 12. Risks & Trade-offs
+## 9. Risks & Trade-offs
 
 | Risk | Mitigation |
 |---|---|
 | Dynamic relation registration (`resolveRelationUsing`) is less discoverable than static | Add PHPDoc `@property-read` on `User` for all plugin-registered relations |
 | Theme switching in production requires view cache clear | `ThemeController::activate()` calls `Artisan::call('view:clear')` + `config:clear` automatically |
-| PHPStan may struggle with plugin namespaces | Add `plugins/` to `phpstan.neon` scan paths |
-| Quill/editor content is currently stored as raw HTML | No change — this is a data concern, not architecture |
-| Plugin migrations in `plugins/Blog/database/migrations/` — Laravel doesn't auto-discover them | Register plugin migration paths in `Plugin::boot()` via `$this->loadMigrationsFrom(...)` |
-| Two Vite configs (core + per-theme) | Use a single root `vite.config.js` that reads `VITE_THEME` env var to resolve theme entry point |
+| PHPStan may struggle with plugin namespaces | `plugins/` is included in `phpstan.neon` scan paths |
+| Plugin migrations — Laravel doesn't auto-discover non-standard paths | Register plugin migration paths in `Plugin::boot()` via `$this->loadMigrationsFrom(...)` |
+| Single root `vite.config.js` per theme | Root config reads `VITE_THEME` env var to resolve the active theme's entry points |
 
 ---
 
-## 13. Future Plugin Ideas
+## 10. Future Plugin Ideas
 
 With this foundation in place, these become simple additions:
 
 | Plugin | Description |
 |---|---|
-| `TradingSignals` | Short-form signal posts (entry, target, stop-loss) |
+| `Comments` | Per-post comment threads |
 | `VideoLibrary` | Premium video content with progress tracking |
-| `Comments` | Per-article comment threads for members |
-| `Bookmarks` | Save articles to a personal reading list |
+| `Bookmarks` | Save content to a personal reading list |
 | `Referrals` | Referral codes and commission tracking |
 | `Notifications` | In-app notification bell (uses platform Events) |
-| `Ecommerce` | Product catalogue + orders (replaces Membership for non-SaaS sites) |
+| `Ecommerce` | Product catalogue + orders |
 | `LeadCapture` | Forms, email capture, webhook to Mailchimp/ConvertKit |
+| `TradingSignals` | Short-form signal posts (entry, target, stop-loss) — domain-specific example |
 
 Each plugin is approximately 1–3 days of work because the infrastructure (routing, views, DB, events) is already wired.
-
----
-
-## Execution Summary
-
-| Phase | Scope | Effort | Breaking |
-|---|---|---|---|
-| ✅ 1 — Core Scaffold | Add PluginManager, ThemeManager, providers, config | ~4h | No |
-| ✅ 2 — Blog Plugin | Extract Article/Category/Tag into plugin | ~1d | No |
-| ✅ 3 — Membership Plugin | Extract Membership/Payment/Plan into plugin | ~1d | No |
-| ✅ 4 — Trader Mentor Theme | Move public views + assets into theme directory | ~1d | No |
-| ✅ 5 — Admin UI | Plugin/theme management in admin panel | ~4h | No |
-| ✅ 6 — New Deployment PoC | Spin up a plain blog site, validate modularity | ~2h | N/A |
-
-**Total estimated effort: ~4 days** for a fully modular, white-label platform.

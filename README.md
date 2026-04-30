@@ -1,14 +1,14 @@
-# TraderMentor
+# Nano CMS
 
-A Laravel 13 membership-based trading mentor platform. Members subscribe to access premium trading articles, strategies, and market analysis written by professional traders and mentors.
+A modular, white-label CMS built on Laravel 13. Deploy as a trading mentor platform, a minimal blog, or any content-driven site by enabling plugins and selecting a theme — no code changes required.
 
 ## Documentation
 
 | Document | Description |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | System design, models, routes, enums, policies |
+| [docs/architecture.md](docs/architecture.md) | System design, core models, routes, enums, policies |
+| [docs/modular-architecture.md](docs/modular-architecture.md) | Plugin/theme engine, contracts, hook system, directory structure |
 | [docs/development.md](docs/development.md) | Coding standards, workflow, tooling |
-| [docs/todo.md](docs/todo.md) | Roadmap and planned features |
 
 ---
 
@@ -40,8 +40,8 @@ A Laravel 13 membership-based trading mentor platform. Members subscribe to acce
 
 ```bash
 # 1. Clone and install
-git clone <repo-url> trader
-cd trader
+git clone <repo-url> nano
+cd nano
 
 # 2. One-command setup (installs deps, copies .env, generates key, migrates, builds assets)
 composer setup
@@ -90,12 +90,12 @@ php artisan migrate    # run pending migrations
 
 | Variable | Description | Example |
 |---|---|---|
-| `APP_NAME` | Displayed site name | `TraderMentor` |
+| `APP_NAME` | Displayed site name | `Nano CMS` |
 | `APP_ENV` | `local` / `production` | `local` |
 | `APP_DEBUG` | Show detailed errors | `true` |
 | `APP_URL` | Full app URL | `http://localhost:8000` |
 | `DB_CONNECTION` | Database driver | `mysql` |
-| `DB_DATABASE` | Database name | `trader` |
+| `DB_DATABASE` | Database name | `nano` |
 | `DB_USERNAME` | Database user | `root` |
 | `DB_PASSWORD` | Database password | — |
 | `MAIL_MAILER` | Mail driver | `smtp` / `log` |
