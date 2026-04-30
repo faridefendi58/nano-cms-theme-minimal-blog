@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Admin · {{ config('app.name') }}</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
@@ -65,7 +70,6 @@
                     Users
                 </x-admin.nav-item>
             </div>
-            @endif
             <div>
                 <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600">Platform</p>
                 <x-admin.nav-item :href="route('admin.plugins.index')" :active="request()->routeIs('admin.plugins.*')" icon="plugin">
@@ -78,6 +82,7 @@
                     Settings
                 </x-admin.nav-item>
             </div>
+            @endif
 
         </nav>
 

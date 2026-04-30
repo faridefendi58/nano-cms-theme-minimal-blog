@@ -58,10 +58,12 @@
             </button>
 
             @auth
+                @if (Route::has('dashboard'))
                 <a href="{{ route('dashboard') }}"
                    class="ml-1 px-3 py-2 rounded-lg text-sm font-semibold text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors">
                     Dashboard
                 </a>
+                @endif
             @else
                 <a href="{{ route('login') }}"
                    class="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
@@ -109,7 +111,9 @@
             </a>
         @endforeach
         @auth
-            <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors">Dashboard</a>
+            @if (Route::has('dashboard'))
+                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors">Dashboard</a>
+            @endif
         @else
             <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Log in</a>
             @if (Route::has('register'))

@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Plugins\Blog\Database\Seeders\BlogPluginSeeder;
+use Plugins\Membership\Database\Seeders\PlanSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,9 +16,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(\Plugins\Membership\Database\Seeders\PlanSeeder::class);
-        $this->call(\Plugins\Blog\Database\Seeders\BlogPluginSeeder::class);
-        $this->call(\Plugins\Membership\Database\Seeders\MembershipPluginSeeder::class);
+        $this->call(PlanSeeder::class);
+        $this->call(BlogPluginSeeder::class);
         $this->call(TraderMentorThemeSeeder::class);
         $this->call(SettingsSeeder::class);
     }

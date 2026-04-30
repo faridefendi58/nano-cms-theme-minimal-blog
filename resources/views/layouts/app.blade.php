@@ -14,6 +14,8 @@
         --}}
         <x-seo-head :seo="$seo ?? null" />
 
+        <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
         {{-- Fonts: preconnect first, then stylesheet (reduces render-blocking) --}}
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link rel="dns-prefetch" href="https://fonts.bunny.net">

@@ -15,7 +15,7 @@
                                 <path d="M3 17l4-8 4 4 4-6 4 10H3z"/>
                             </svg>
                         </span>
-                        <span class="font-bold text-gray-900 dark:text-white text-lg tracking-tight">TraderMentor</span>
+                        <span class="font-bold text-gray-900 dark:text-white text-lg tracking-tight">{{ config('app.name') }}</span>
                     </a>
                 </div>
 
