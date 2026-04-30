@@ -113,4 +113,32 @@
 
     </article>
 
+    {{-- Related articles --}}
+    @if(isset($related) && $related->isNotEmpty())
+        <div class="mt-16 pt-10 border-t border-gray-100 dark:border-white/10 max-w-3xl mx-auto">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-400 mb-6">More articles</h2>
+            <div class="grid sm:grid-cols-3 gap-4">
+                @foreach ($related as $rel)
+                    <a href="{{ route('articles.show', $rel->slug) }}"
+                       class="group flex flex-col bg-white dark:bg-gray-900 rounded-2xl p-5 ring-1 ring-gray-200 dark:ring-white/10 hover:ring-violet-300 dark:hover:ring-violet-500/40 hover:shadow-md hover:shadow-violet-500/10 transition-all duration-200 hover:-translate-y-0.5">
+                        @if ($rel->is_premium)
+                            <span class="self-start mb-2 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white">✦ Premium</span>
+                        @else
+                            <span class="self-start mb-2 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400">Free</span>
+                        @endif
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-violet-600 dark:group-hover:text-violet-400 leading-snug mb-3 flex-1 transition-colors line-clamp-3">
+                            {{ $rel->title }}
+                        </h3>
+                        <div class="flex items-center gap-1.5 text-xs text-gray-400 pt-3 border-t border-gray-100 dark:border-white/5">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-white font-bold text-[9px] shrink-0">
+                                {{ strtoupper(substr($rel->author->name, 0, 1)) }}
+                            </span>
+                            <time class="truncate">{{ $rel->published_at?->format('M j, Y') }}</time>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
 </x-app-layout>

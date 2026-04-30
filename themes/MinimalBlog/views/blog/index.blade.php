@@ -33,6 +33,26 @@
                 @endforeach
             </div>
         @endif
+
+        {{-- Tag filter --}}
+        @if(isset($tags) && $tags->isNotEmpty())
+            <div class="mt-3 flex flex-wrap gap-1.5">
+                @if(request('tag'))
+                    <a href="{{ route('articles.index', array_filter(['category' => request('category')])) }}"
+                       class="px-3 py-1 rounded-full text-xs font-medium bg-fuchsia-600 text-white border border-fuchsia-600 shadow-sm shadow-fuchsia-500/20">
+                        #{{ request('tag') }} ×
+                    </a>
+                @endif
+                @foreach ($tags as $tag)
+                    @if(request('tag') !== $tag->slug)
+                        <a href="{{ route('articles.index', array_filter(['category' => request('category'), 'tag' => $tag->slug])) }}"
+                           class="px-3 py-1 rounded-full text-xs font-medium border border-gray-200 dark:border-white/10 text-gray-400 dark:text-gray-500 hover:border-fuchsia-300 dark:hover:border-fuchsia-500/40 hover:text-fuchsia-600 dark:hover:text-fuchsia-400 transition-colors">
+                            #{{ $tag->name }}
+                        </a>
+                    @endif
+                @endforeach
+            </div>
+        @endif
     </div>
 
     @if ($articles->isEmpty())
