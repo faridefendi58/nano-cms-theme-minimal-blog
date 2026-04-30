@@ -48,4 +48,27 @@ interface ThemeContract
      * @return array<int, array{slug: string, title: string, content?: string}>
      */
     public function pages(): array;
+
+    /**
+     * Called once when the theme is first registered in the themes table.
+     * Seed any default settings, create placeholder assets, etc.
+     */
+    public function install(): void;
+
+    /**
+     * Minimum Nano CMS version this theme requires.
+     * Use a standard version_compare operator prefix, e.g. ">=1.0.0".
+     * Return an empty string to indicate no requirement.
+     */
+    public function cmsRequires(): string;
+
+    /**
+     * Called when the installed theme code version is newer than the version
+     * recorded in the themes table (i.e. after a code update or git pull).
+     * Run any data migrations or transformations between versions here.
+     * The target version is always available via version().
+     *
+     * @param string $fromVersion The version previously stored in the themes table.
+     */
+    public function upgrade(string $fromVersion): void;
 }

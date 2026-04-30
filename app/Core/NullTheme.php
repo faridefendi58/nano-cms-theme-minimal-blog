@@ -46,4 +46,17 @@ class NullTheme implements ThemeContract
     {
         return [];
     }
+
+    public function install(): void
+    {
+    }
+
+    public function cmsRequires(): string
+    {
+        return '';
+    }
+
+    public function upgrade(string $fromVersion): void
+    {
+    }
 }

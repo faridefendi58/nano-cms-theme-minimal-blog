@@ -67,6 +67,17 @@ class Plugin implements PluginContract
 
     public function deactivate(): void {}
 
+    public function cmsRequires(): string
+    {
+        return '>=1.0.0';
+    }
+
+    public function upgrade(string $fromVersion): void
+    {
+        // Add version-specific upgrade logic here as Membership evolves.
+        // Example: if (version_compare($fromVersion, '1.1.0', '<')) { ... }
+    }
+
     /**
      * @return array<int, array{title: string, adminOnly?: bool, items: array<int, array{label: string, route: string, pattern: string, icon: string}>}>
      */

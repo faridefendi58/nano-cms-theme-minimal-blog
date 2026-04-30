@@ -4,6 +4,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Nano CMS Version
+    |--------------------------------------------------------------------------
+    |
+    | The current version of the Nano CMS core platform.  Plugin and theme
+    | manifests declare a cmsRequires() constraint against this value so that
+    | incompatible extensions are caught before migrations run.
+    |
+    */
+
+    'version' => '1.0.0',
+
+    /*
+    |--------------------------------------------------------------------------
     | Active Theme
     |--------------------------------------------------------------------------
     |

@@ -66,4 +66,20 @@ class Theme implements ThemeContract
             ],
         ];
     }
+
+    public function install(): void
+    {
+        // Seed any default theme settings or assets on first activation.
+    }
+
+    public function cmsRequires(): string
+    {
+        return '>=1.0.0';
+    }
+
+    public function upgrade(string $fromVersion): void
+    {
+        // Add version-specific upgrade logic here as TraderMentor evolves.
+        // Example: if (version_compare($fromVersion, '1.1.0', '<')) { ... }
+    }
 }

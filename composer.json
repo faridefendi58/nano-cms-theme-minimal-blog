@@ -57,6 +57,12 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "nano:status": [
+            "@php artisan nano:status"
+        ],
+        "nano:upgrade": [
+            "@php artisan nano:upgrade"
+        ],
         "stan": [
             "vendor/bin/phpstan analyse --memory-limit=256M"
         ],

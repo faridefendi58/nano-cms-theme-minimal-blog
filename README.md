@@ -9,6 +9,7 @@ A modular, white-label CMS built on Laravel 13. Deploy as a trading mentor platf
 | [docs/architecture.md](docs/architecture.md) | System design, core models, routes, enums, policies |
 | [docs/modular-architecture.md](docs/modular-architecture.md) | Plugin/theme engine, contracts, hook system, directory structure |
 | [docs/development.md](docs/development.md) | Coding standards, workflow, tooling |
+| [docs/upgrading.md](docs/upgrading.md) | Upgrade workflow for core, plugins, themes, and dependencies |
 
 ---
 

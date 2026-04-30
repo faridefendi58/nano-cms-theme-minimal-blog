@@ -45,6 +45,23 @@ interface PluginContract
     public function requires(): array;
 
     /**
+     * Minimum Nano CMS version this plugin requires.
+     * Use a standard version_compare operator prefix, e.g. ">=1.0.0".
+     * Return an empty string to indicate no requirement.
+     */
+    public function cmsRequires(): string;
+
+    /**
+     * Called when the installed plugin code version is newer than the version
+     * recorded in the plugins table (i.e. after a code update or git pull).
+     * Run any data migrations or transformations between versions here.
+     * The target version is always available via version().
+     *
+     * @param string $fromVersion The version previously stored in the plugins table.
+     */
+    public function upgrade(string $fromVersion): void;
+
+    /**
      * Admin sidebar menu groups contributed by this plugin.
      *
      * Return an array of groups. Each group has:
