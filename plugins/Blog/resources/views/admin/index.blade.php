@@ -128,18 +128,18 @@
 
                                 <div class="grid gap-1 text-sm text-gray-500 sm:grid-cols-2 lg:block">
                                     <div>
-                                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-400 lg:mb-1">Author</p>
+                                        <p class="text-[11px] font-semibold tracking-[0.16em] text-gray-700 lg:mb-1">Author</p>
                                         <p class="truncate text-sm text-gray-700">{{ $article->author->name }}</p>
                                     </div>
                                     <div>
-                                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-400 lg:mb-1">Category</p>
+                                        <p class="text-[11px] font-semibold tracking-[0.16em] text-gray-700 lg:mb-1">Category</p>
                                         <p class="truncate text-sm text-gray-700">{{ $article->category?->name ?? 'No category' }}</p>
                                     </div>
                                 </div>
 
                                 <div class="grid gap-2 sm:grid-cols-2 lg:block">
                                     <div>
-                                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-400 lg:mb-1">Status</p>
+                                        <p class="text-[11px] font-semibold tracking-[0.16em] text-gray-700 lg:mb-1">Status</p>
                                         <div class="flex flex-wrap items-center gap-2">
                                             <x-admin.badge :color="$article->isPublished() ? 'green' : 'gray'">
                                                 {{ ucfirst($article->status->value) }}
@@ -150,7 +150,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-400 lg:mb-1">Access</p>
+                                        <p class="text-[11px] font-semibold tracking-[0.16em] text-gray-700 lg:mb-1">Access</p>
                                         <div class="flex items-center gap-2 text-sm text-gray-600">
                                             <span class="h-2 w-2 rounded-full {{ $article->is_premium ? 'bg-amber-400' : 'bg-gray-300' }}"></span>
                                             <span>{{ $article->is_premium ? 'Members only' : 'Public' }}</span>

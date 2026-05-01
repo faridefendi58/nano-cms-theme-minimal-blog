@@ -71,6 +71,7 @@ class Plugin implements PluginContract
         );
 
         Event::listen(CollectDashboardWidgets::class, function (CollectDashboardWidgets $event): void {
+            /** @var \App\Models\User|null $user */
             $user = Auth::user();
 
             if ($user === null || ! $user->isAdmin()) {

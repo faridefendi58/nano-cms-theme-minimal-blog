@@ -16,6 +16,7 @@ class DashboardController extends Controller
         $event = new CollectDashboardWidgets();
         Event::dispatch($event);
 
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
         return view('admin.dashboard', [
