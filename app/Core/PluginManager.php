@@ -167,4 +167,13 @@ class PluginManager
         // Reset cache so next call to active() re-queries.
         $this->discovered = null;
     }
+
+    /**
+     * Reset the discovery cache so the next discover() call re-scans the plugins/ directory.
+     * Call this after installing or removing a plugin on disk.
+     */
+    public function resetCache(): void
+    {
+        $this->discovered = null;
+    }
 }

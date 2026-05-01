@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Contracts\PluginContract;
 use App\Core\PluginManager;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UploadPluginRequest;
+use App\Services\Admin\PluginInstallerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use RuntimeException;
 
 class PluginController extends Controller
 {
-    public function __construct(private readonly PluginManager $manager)
-    {
+    public function __construct(
+        private readonly PluginManager $manager,
+        private readonly PluginInstallerService $installer,
+    ) {
     }
 
     public function index(): View
@@ -68,5 +73,28 @@ class PluginController extends Controller
         $this->manager->toggle($slug, true);
 
         return back()->with('success', "\"{$plugin->name()}\" has been enabled.");
+    }
+
+    // -----------------------------------------------------------------------
+    // Upload
+    // -----------------------------------------------------------------------
+
+    public function upload(UploadPluginRequest $request): RedirectResponse
+    {
+        $file = $request->file('plugin_zip');
+
+        if ($file === null) {
+            return back()->with('error', 'No file was received.');
+        }
+
+        try {
+            $plugin = $this->installer->installFromUpload($file);
+        } catch (RuntimeException $e) {
+            return back()->with('error', "Installation failed: {$e->getMessage()}");
+        }
+
+        return redirect()
+            ->route('admin.plugins.index')
+            ->with('success', "\"{$plugin->name()}\" has been installed successfully.");
     }
 }

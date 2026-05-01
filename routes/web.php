@@ -42,6 +42,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Plugin management
         Route::get('/plugins', [AdminPluginController::class, 'index'])->name('plugins.index');
+        Route::post('/plugins/upload', [AdminPluginController::class, 'upload'])->name('plugins.upload');
         Route::post('/plugins/{slug}/toggle', [AdminPluginController::class, 'toggle'])->name('plugins.toggle');
 
         // Theme management
