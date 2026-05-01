@@ -9,6 +9,8 @@ export default defineConfig({
                 'themes/TraderMentor/assets/js/app.js',
                 'themes/MinimalBlog/assets/css/app.css',
                 'themes/MinimalBlog/assets/js/app.js',
+                'themes/CompanyProfile/assets/css/app.css',
+                'themes/CompanyProfile/assets/js/app.js',
             ],
             refresh: [
                 'themes/**/*.blade.php',
