@@ -60,23 +60,44 @@
                         </thead>
                         <tbody class="divide-y divide-gray-50">
                             @foreach ($categories as $category)
-                                <tr class="hover:bg-gray-50 transition">
+                                @php
+                                    $flags   = JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP;
+                                    $catMsg  = $category->articles_count > 0
+                                        ? "{$category->articles_count} article(s) will become uncategorised. This cannot be undone."
+                                        : 'This cannot be undone.';
+                                    $catVariant = $category->articles_count > 0 ? 'warning' : 'danger';
+                                @endphp
+                                <tr class="hover:bg-gray-50 transition"
+                                    x-data="{
+                                        deleteTitle: {{ json_encode('Delete category \'' . $category->name . '\'?', $flags) }},
+                                        deleteMsg:   {{ json_encode($catMsg, $flags) }},
+                                        deleteVariant: '{{ $catVariant }}'
+                                    }"
+                                >
                                     <td class="px-6 py-4 font-medium text-gray-800">{{ $category->name }}</td>
                                     <td class="px-6 py-4 text-gray-500 font-mono text-xs">{{ $category->slug }}</td>
                                     <td class="px-6 py-4 text-center text-gray-500">{{ $category->articles_count }}</td>
                                     <td class="px-6 py-4 text-right">
                                         <form
+                                            id="delete-category-{{ $category->id }}"
                                             method="POST"
                                             action="{{ route('admin.categories.destroy', $category) }}"
-                                            x-data
-                                            @submit.prevent="if(confirm('Delete category \'{{ addslashes($category->name) }}\'? Articles will become uncategorised.')) $el.submit()"
+                                            class="hidden"
                                         >
                                             @csrf @method('DELETE')
-                                            <button type="submit"
-                                                    class="text-xs text-red-500 hover:text-red-700 font-medium transition">
-                                                Delete
-                                            </button>
                                         </form>
+                                        <button
+                                            @click="$dispatch('confirm-action', {
+                                                title: deleteTitle,
+                                                message: deleteMsg,
+                                                formId: 'delete-category-{{ $category->id }}',
+                                                confirmText: 'Delete',
+                                                variant: deleteVariant
+                                            })"
+                                            class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                                        >
+                                            Delete
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach

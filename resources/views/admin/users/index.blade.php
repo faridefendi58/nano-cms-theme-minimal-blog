@@ -22,7 +22,13 @@
             @endif
         </form>
 
-        <p class="text-sm text-gray-400">{{ $users->total() }} users total</p>
+        <div class="flex items-center gap-4">
+            <p class="text-sm text-gray-400">{{ $users->total() }} users total</p>
+            <a href="{{ route('admin.users.create') }}"
+               class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                + New User
+            </a>
+        </div>
     </div>
 
     <div class="overflow-hidden rounded-2xl bg-white shadow">
@@ -41,7 +47,20 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($users as $user)
-                        <tr class="hover:bg-gray-50">
+                        @php
+                            $articleCount  = (int) ($articleCounts->get($user->id, 0));
+                            $deleteMessage = $articleCount > 0
+                                ? "This user has {$articleCount} article(s) that will become authorless. This action cannot be undone."
+                                : 'This action cannot be undone.';
+                            $flags = JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP;
+                        @endphp
+                        <tr class="hover:bg-gray-50"
+                            x-data="{
+                                deleteTitle: {{ json_encode('Delete ' . $user->name . '?', $flags) }},
+                                deleteMsg:   {{ json_encode($deleteMessage, $flags) }},
+                                deleteVariant: '{{ $articleCount > 0 ? 'warning' : 'danger' }}'
+                            }"
+                        >
                             <td class="px-6 py-4">
                                 <p class="font-medium text-gray-800">{{ $user->name }}</p>
                                 <p class="text-xs text-gray-400">{{ $user->email }}</p>
@@ -65,49 +84,40 @@
                                 {{ $user->created_at->format('M j, Y') }}
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <div x-data="{ open: false }" class="relative inline-block">
-                                    <button
-                                        @click="open = !open"
-                                        @keydown.escape="open = false"
-                                        class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100"
-                                    >
-                                        Actions ▾
-                                    </button>
-
-                                    <div
-                                        x-show="open"
-                                        @click.outside="open = false"
-                                        x-transition
-                                        class="absolute right-0 z-10 mt-1 w-36 rounded-xl bg-white py-1 shadow-lg ring-1 ring-black/5"
-                                    >
-                                        <a href="{{ route('admin.users.edit', $user) }}"
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                                            Edit Role
-                                        </a>
-
-                                        @if ($user->id !== Auth::id())
-                                            <button
-                                                @click="open = false; $dispatch('open-modal', 'del-user-{{ $user->id }}')"
-                                                class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
-                                            >
-                                                Delete
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                {{-- Delete confirm modal --}}
+                                {{-- Hidden delete form --}}
                                 @if ($user->id !== Auth::id())
-                                    <x-admin.confirm-modal
-                                        :id="'del-user-' . $user->id"
-                                        title="Delete User"
-                                        :message="'Delete ' . $user->name . '? This action cannot be undone.'"
-                                        :action="route('admin.users.destroy', $user)"
-                                        method="DELETE"
-                                        confirm-label="Delete"
-                                        :danger="true"
-                                    />
+                                    <form
+                                        id="delete-user-{{ $user->id }}"
+                                        method="POST"
+                                        action="{{ route('admin.users.destroy', $user) }}"
+                                        class="hidden"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                    </form>
                                 @endif
+
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.users.edit', $user) }}"
+                                       class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+                                        Edit
+                                    </a>
+
+                                    @if ($user->id !== Auth::id())
+                                        <button
+                                            @click="$dispatch('confirm-action', {
+                                                title: deleteTitle,
+                                                message: deleteMsg,
+                                                formId: 'delete-user-{{ $user->id }}',
+                                                confirmText: 'Delete',
+                                                variant: deleteVariant
+                                            })"
+                                            class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                                        >
+                                            Delete
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach

@@ -35,7 +35,21 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($plans as $plan)
-                        <tr class="hover:bg-gray-50">
+                        @php
+                            $memberCount   = $plan->memberships()->count();
+                            $flags         = JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP;
+                            $deleteMsg     = $memberCount > 0
+                                ? "{$memberCount} member(s) are currently on this plan. This cannot be undone."
+                                : 'This cannot be undone.';
+                            $deleteVariant = $memberCount > 0 ? 'warning' : 'danger';
+                        @endphp
+                        <tr class="hover:bg-gray-50"
+                            x-data="{
+                                deleteTitle: {{ json_encode('Delete plan \'' . $plan->name . '\'?', $flags) }},
+                                deleteMsg:   {{ json_encode($deleteMsg, $flags) }},
+                                deleteVariant: '{{ $deleteVariant }}'
+                            }"
+                        >
                             <td class="px-6 py-4">
                                 <p class="font-semibold text-gray-800">{{ $plan->name }}</p>
                                 @if ($plan->description)
@@ -55,29 +69,45 @@
                                     {{ $plan->is_active ? 'Active' : 'Inactive' }}
                                 </x-admin.badge>
                             </td>
-                            <td class="px-6 py-4 text-gray-500">
-                                {{ $plan->memberships()->count() }}
-                            </td>
+                            <td class="px-6 py-4 text-gray-500">{{ $memberCount }}</td>
                             <td class="px-6 py-4 text-right">
-                                <div class="flex items-center justify-end gap-3">
+                                <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.plans.edit', $plan) }}"
-                                       class="text-indigo-600 hover:underline font-medium">Edit</a>
+                                       class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+                                        Edit
+                                    </a>
 
                                     <form method="POST" action="{{ route('admin.plans.toggle', $plan) }}">
                                         @csrf @method('PATCH')
                                         <button type="submit"
-                                                class="font-medium {{ $plan->is_active ? 'text-amber-600 hover:text-amber-700' : 'text-green-600 hover:text-green-700' }}">
+                                                class="rounded-lg border px-3 py-1.5 text-xs font-medium transition
+                                                       {{ $plan->is_active
+                                                           ? 'border-amber-200 text-amber-600 hover:bg-amber-50'
+                                                           : 'border-green-200 text-green-600 hover:bg-green-50' }}">
                                             {{ $plan->is_active ? 'Deactivate' : 'Activate' }}
                                         </button>
                                     </form>
 
-                                    <form method="POST" action="{{ route('admin.plans.destroy', $plan) }}"
-                                          onsubmit="return confirm('Delete plan \'{{ addslashes($plan->name) }}\'? This cannot be undone.')">
+                                    <form
+                                        id="delete-plan-{{ $plan->id }}"
+                                        method="POST"
+                                        action="{{ route('admin.plans.destroy', $plan) }}"
+                                        class="hidden"
+                                    >
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="font-medium text-red-600 hover:text-red-700">
-                                            Delete
-                                        </button>
                                     </form>
+                                    <button
+                                        @click="$dispatch('confirm-action', {
+                                            title: deleteTitle,
+                                            message: deleteMsg,
+                                            formId: 'delete-plan-{{ $plan->id }}',
+                                            confirmText: 'Delete',
+                                            variant: deleteVariant
+                                        })"
+                                        class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                                    >
+                                        Delete
+                                    </button>
                                 </div>
                             </td>
                         </tr>
