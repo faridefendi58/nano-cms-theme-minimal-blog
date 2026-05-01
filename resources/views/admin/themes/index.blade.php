@@ -82,11 +82,11 @@
                         method="POST"
                         action="{{ route('admin.themes.upload') }}"
                         enctype="multipart/form-data"
+                        x-data="dropzone()"
                     >
                         @csrf
 
                         <div
-                            x-data="dropzone()"
                             class="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 transition"
                             :class="dragging ? 'border-indigo-400 bg-indigo-50' : 'border-gray-300 bg-gray-50 hover:border-gray-400'"
                             @dragover.prevent="dragging = true"
@@ -215,7 +215,7 @@
                         ])
                     >
                         {{-- Screenshot preview --}}
-                        <div class="relative h-44 overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+                        <div class="relative h-88 overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                             <img
                                 src="{{ route('admin.themes.screenshot', $theme->slug()) }}"
                                 alt="{{ $theme->name() }} preview"
