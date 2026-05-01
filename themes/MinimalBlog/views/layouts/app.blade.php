@@ -10,7 +10,7 @@
     <noscript><link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet"></noscript>
     @themeVite(['themes/MinimalBlog/assets/css/app.css', 'themes/MinimalBlog/assets/js/app.js'])
     @php
-        $iconPath = app(\App\Core\ThemeManager::class)->getSetting('minimal-blog', 'icon_path');
+        $iconPath = app(\App\Core\ThemeManager::class)->getSetting('minimal-blog', 'icon_path', '/favicon.ico');
         $iconUrl  = $iconPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($iconPath) : null;
     @endphp
     @if ($iconUrl)

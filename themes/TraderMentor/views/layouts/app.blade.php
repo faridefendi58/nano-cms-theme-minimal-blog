@@ -28,7 +28,7 @@
         {{-- CSS (critical path) --}}
         @themeVite(['themes/TraderMentor/assets/css/app.css', 'themes/TraderMentor/assets/js/app.js'])
         @php
-            $iconPath = app(\App\Core\ThemeManager::class)->getSetting('trader-mentor', 'icon_path');
+            $iconPath = app(\App\Core\ThemeManager::class)->getSetting('trader-mentor', 'icon_path', '/favicon.ico');
             $iconUrl  = $iconPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($iconPath) : null;
         @endphp
         @if ($iconUrl ?? false)
