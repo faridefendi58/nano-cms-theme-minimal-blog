@@ -82,4 +82,10 @@ class Theme implements ThemeContract
         // Add version-specific upgrade logic here as TraderMentor evolves.
         // Example: if (version_compare($fromVersion, '1.1.0', '<')) { ... }
     }
+
+    /** @return array<int, string> */
+    public function requiredPlugins(): array
+    {
+        return ['blog', 'membership'];
+    }
 }

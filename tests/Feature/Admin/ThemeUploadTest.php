@@ -235,6 +235,8 @@ class Theme implements ThemeContract
     public function install(): void   {}
     public function cmsRequires(): string { return '>=1.0.0'; }
     public function upgrade(string \$fromVersion): void {}
+    /** @return array<int, string> */
+    public function requiredPlugins(): array { return []; }
 }
 PHP;
     }

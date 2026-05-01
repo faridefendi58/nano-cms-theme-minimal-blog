@@ -29,6 +29,7 @@ class PluginIsolationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
 
         // Disable Membership plugin for every test in this class.
         DB::table('plugins')

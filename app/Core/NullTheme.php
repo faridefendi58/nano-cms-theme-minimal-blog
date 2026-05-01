@@ -59,4 +59,10 @@ class NullTheme implements ThemeContract
     public function upgrade(string $fromVersion): void
     {
     }
+
+    /** @return array<int, string> */
+    public function requiredPlugins(): array
+    {
+        return [];
+    }
 }

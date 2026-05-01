@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UploadThemeRequest;
 use App\Services\Admin\ThemeInstallerService;
 use App\Services\Admin\ThemeMarketplaceService;
+use App\Services\Admin\ThemePluginDependencyService;
 use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -24,6 +25,7 @@ class ThemeController extends Controller
         private readonly SettingsService $settings,
         private readonly ThemeInstallerService $installer,
         private readonly ThemeMarketplaceService $marketplace,
+        private readonly ThemePluginDependencyService $dependencyService,
     ) {
     }
 
@@ -33,14 +35,30 @@ class ThemeController extends Controller
 
     public function index(): View
     {
-        $discovered = $this->manager->discover();
-        $activeSlug = $this->manager->active()->slug();
+        $discovered  = $this->manager->discover();
+        $activeTheme = $this->manager->active();
+        $activeSlug  = $activeTheme->slug();
 
         $dbThemes = Schema::hasTable('themes')
             ? DB::table('themes')->get()->keyBy('slug')
             : collect();
 
-        return view('admin.themes.index', compact('discovered', 'activeSlug', 'dbThemes'));
+        // Dependency status map: theme slug → [plugin slug → 'active'|'will_enable'|'missing']
+        $themeDeps = [];
+        foreach ($discovered as $theme) {
+            $themeDeps[$theme->slug()] = $this->dependencyService->analyse($theme);
+        }
+
+        // Warning banner: any required plugins missing for the currently-active theme.
+        $activeDepsUnmet = $this->dependencyService->missing($activeTheme);
+
+        return view('admin.themes.index', compact(
+            'discovered',
+            'activeSlug',
+            'dbThemes',
+            'themeDeps',
+            'activeDepsUnmet',
+        ));
     }
 
     // -----------------------------------------------------------------------
@@ -91,6 +109,22 @@ class ThemeController extends Controller
             return back()->with('error', "Theme [{$slug}] not found.");
         }
 
+        // Block activation when required plugins are not installed at all.
+        $missingPlugins = $this->dependencyService->missing($theme);
+
+        if ($missingPlugins !== []) {
+            $list = implode(', ', $missingPlugins);
+
+            return back()->with(
+                'error',
+                "\"{$theme->name()}\" requires the following plugins which are not installed: {$list}. "
+                    . 'Please install them from the Plugins page and try again.'
+            );
+        }
+
+        // Auto-enable any required plugins that are installed but currently inactive.
+        $enabledPlugins = $this->dependencyService->enableMissing($theme);
+
         // Upsert into themes table in case it was never seeded.
         DB::table('themes')->upsert(
             [
@@ -110,7 +144,14 @@ class ThemeController extends Controller
         $this->settings->set('active_theme', $slug);
         Artisan::call('view:clear');
 
-        return back()->with('success', "\"{$theme->name()}\" is now the active theme.");
+        $message = "\"{$theme->name()}\" is now the active theme.";
+
+        if ($enabledPlugins !== []) {
+            $pluginList = implode(', ', $enabledPlugins);
+            $message   .= " The following required plugins were automatically enabled: {$pluginList}.";
+        }
+
+        return back()->with('success', $message);
     }
 
     // -----------------------------------------------------------------------

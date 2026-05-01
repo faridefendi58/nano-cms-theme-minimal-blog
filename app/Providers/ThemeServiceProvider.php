@@ -32,17 +32,18 @@ class ThemeServiceProvider extends ServiceProvider
         // Delegates to Laravel's built-in @vite but resolves the manifest from
         // the active theme.  Falls back to public/build/manifest.json (core).
         Blade::directive('themeVite', function (string $expression): string {
-            $manifest = app(ThemeManager::class)->assetManifest();
-
-            // Write the manifest path into a local var so the generated PHP
-            // does not re-resolve it on every render pass.
+            // Resolve the manifest at *runtime* so the compiled template stays
+            // correct after the active theme changes (e.g. after activation or
+            // view:clear).  Falls back to the core manifest when the theme has
+            // no custom asset pipeline.
             return '<?php
-$__themeManifest = ' . var_export($manifest, true) . ';
+$__themeManifest = app(\App\Core\ThemeManager::class)->assetManifest();
+$__manifestFile = ($__themeManifest !== \'\') ? basename($__themeManifest) : \'manifest.json\';
 echo app(\Illuminate\Foundation\Vite::class)
-    ->useManifestFilename(basename($__themeManifest))
+    ->useManifestFilename($__manifestFile)
     ->withEntryPoints(' . $expression . ')
     ->toHtml();
-unset($__themeManifest); ?>';
+unset($__themeManifest, $__manifestFile); ?>';
         });
     }
 }

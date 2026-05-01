@@ -71,4 +71,17 @@ interface ThemeContract
      * @param string $fromVersion The version previously stored in the themes table.
      */
     public function upgrade(string $fromVersion): void;
+
+    /**
+     * Plugin slugs this theme depends on.
+     *
+     * The activation flow will:
+     *   - Auto-enable any listed plugin that is installed but currently inactive.
+     *   - Block activation if a listed plugin is not installed at all.
+     *
+     * Return an empty array when the theme has no plugin dependencies.
+     *
+     * @return array<int, string>  e.g. ['blog', 'membership']
+     */
+    public function requiredPlugins(): array;
 }

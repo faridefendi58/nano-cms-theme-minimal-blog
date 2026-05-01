@@ -15,6 +15,12 @@ class ThemeMarketplaceTest extends TestCase
 {
     use DatabaseTransactions;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
     // -----------------------------------------------------------------------
     // Authorization guards
     // -----------------------------------------------------------------------

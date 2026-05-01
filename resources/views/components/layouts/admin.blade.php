@@ -203,6 +203,10 @@
         };
     }
 </script>
+
+{{-- Global confirm dialog — trigger with $dispatch('confirm-action', { title, message, formId }) --}}
+<x-confirm-dialog />
+
 @stack('scripts')
 </body>
 </html>

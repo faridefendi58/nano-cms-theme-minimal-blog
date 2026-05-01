@@ -149,6 +149,21 @@
         </div>
     @endif
 
+    {{-- Warning: active theme has unmet plugin dependencies --}}
+    @if (! empty($activeDepsUnmet))
+        <div class="mb-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+            <strong class="font-semibold">Plugin dependencies missing.</strong>
+            The active theme requires the following plugins which are not installed:
+            <span class="font-mono font-medium">{{ implode(', ', $activeDepsUnmet) }}</span>.
+            Install them from the
+            <a href="{{ route('admin.plugins.index') }}"
+               class="underline decoration-amber-700/50 hover:decoration-amber-700 font-semibold">
+                Plugins page
+            </a>
+            to ensure the theme works correctly.
+        </div>
+    @endif
+
     {{-- ------------------------------------------------------------------ --}}
     {{-- Search filter                                                       --}}
     {{-- ------------------------------------------------------------------ --}}
@@ -264,6 +279,41 @@
                             @endif
                         </div>
 
+                        {{-- Plugin dependencies --}}
+                        @php $deps = $themeDeps[$theme->slug()] ?? []; @endphp
+                        @if (! empty($deps))
+                            <div class="mx-5 mb-3 flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs text-gray-400 font-medium shrink-0">Requires:</span>
+                                @foreach ($deps as $pluginSlug => $depStatus)
+                                    @php
+                                        $dotColor  = match ($depStatus) {
+                                            'active'      => 'bg-emerald-500',
+                                            'will_enable' => 'bg-amber-400',
+                                            default       => 'bg-red-400',
+                                        };
+                                        $textColor = match ($depStatus) {
+                                            'active'      => 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                                            'will_enable' => 'text-amber-700 bg-amber-50 border-amber-200',
+                                            default       => 'text-red-700 bg-red-50 border-red-200',
+                                        };
+                                        $tooltip = match ($depStatus) {
+                                            'active'      => 'Active',
+                                            'will_enable' => 'Will be auto-enabled on activation',
+                                            default       => 'Not installed — activation blocked',
+                                        };
+                                    @endphp
+                                    <span
+                                        title="{{ $tooltip }}"
+                                        class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5
+                                               text-xs font-medium {{ $textColor }}"
+                                    >
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $dotColor }}"></span>
+                                        {{ ucfirst($pluginSlug) }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
+
                         {{-- Theme config preview --}}
                         @if ($theme->config())
                             <div class="mx-5 mb-3 flex flex-wrap gap-2">
@@ -284,14 +334,24 @@
                                     Customize
                                 </a>
                             @else
-                                <form method="POST" action="{{ route('admin.themes.activate', $theme->slug()) }}"
-                                      class="flex-1">
+                                <form
+                                    id="activate-form-{{ $theme->slug() }}"
+                                    method="POST"
+                                    action="{{ route('admin.themes.activate', $theme->slug()) }}"
+                                    class="flex-1"
+                                >
                                     @csrf
                                     <button
-                                        type="submit"
+                                        type="button"
+                                        @click="$dispatch('confirm-action', {
+                                            title:       'Activate theme',
+                                            message:     'Switch to {{ addslashes($theme->name()) }}? The view cache will be cleared.',
+                                            formId:      'activate-form-{{ $theme->slug() }}',
+                                            confirmText: 'Activate',
+                                            variant:     'warning',
+                                        })"
                                         class="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white
                                                hover:bg-amber-600 transition"
-                                        onclick="return confirm('Switch to &quot;{{ $theme->name() }}&quot;? The view cache will be cleared.')"
                                     >
                                         Activate
                                     </button>
