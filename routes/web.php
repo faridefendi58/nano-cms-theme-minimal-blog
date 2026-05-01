@@ -44,7 +44,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Theme management
         Route::get('/themes', [AdminThemeController::class, 'index'])->name('themes.index');
+        Route::get('/themes/{slug}/screenshot', [AdminThemeController::class, 'screenshot'])
+            ->name('themes.screenshot');
         Route::post('/themes/{slug}/activate', [AdminThemeController::class, 'activate'])->name('themes.activate');
+
+        // Theme marketplace — list available themes and install from registry
+        Route::get('/themes/marketplace', [AdminThemeController::class, 'marketplace'])
+            ->name('themes.marketplace');
+        Route::post('/themes/marketplace/refresh', [AdminThemeController::class, 'refreshMarketplace'])
+            ->name('themes.marketplace.refresh');
+        Route::post('/themes/marketplace/{slug}/install', [AdminThemeController::class, 'installFromMarketplace'])
+            ->name('themes.marketplace.install');
+
+        // Upload a theme ZIP manually
+        Route::post('/themes/upload', [AdminThemeController::class, 'upload'])->name('themes.upload');
 
         // Theme pages management
         Route::get('/themes/{themeSlug}/pages', [AdminThemePagesController::class, 'index'])

@@ -129,6 +129,17 @@ class ThemeManager
     }
 
     /**
+     * Clear the in-memory discovery and resolution caches.
+     * Call this after installing or removing a theme from the filesystem so that
+     * the next discover() / active() call re-scans from disk.
+     */
+    public function resetCache(): void
+    {
+        $this->resolved   = null;
+        $this->discovered = null;
+    }
+
+    /**
      * Set a theme as the active one in the themes table.
      * Deactivates all other themes. Resets the resolved cache.
      * Seeds any missing page definitions declared by the theme.
@@ -286,6 +297,38 @@ class ThemeManager
         DB::table('themes')
             ->where('slug', $slug)
             ->update(['settings' => json_encode($settings), 'updated_at' => now()]);
+    }
+
+    /**
+     * Return the absolute filesystem path to the root directory of the
+     * theme identified by $slug. Does not guarantee the directory exists.
+     *
+     * e.g. "trader-mentor" → /var/www/html/nano-cms/themes/TraderMentor
+     */
+    public function themeDirectory(string $slug): string
+    {
+        return base_path('themes' . DIRECTORY_SEPARATOR . $this->slugToClass($slug));
+    }
+
+    /**
+     * Locate a screenshot image for the given theme slug.
+     *
+     * Searches the theme root for screenshot.{png,jpg,jpeg,webp} in order
+     * and returns the absolute path of the first match, or an empty string
+     * when none is found.
+     */
+    public function screenshotPath(string $slug): string
+    {
+        $dir = $this->themeDirectory($slug);
+
+        foreach (['screenshot.png', 'screenshot.jpg', 'screenshot.jpeg', 'screenshot.webp'] as $filename) {
+            $path = $dir . DIRECTORY_SEPARATOR . $filename;
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return '';
     }
 
     /**

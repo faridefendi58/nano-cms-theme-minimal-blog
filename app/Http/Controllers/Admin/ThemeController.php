@@ -5,27 +5,37 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Contracts\ThemeContract;
 use App\Core\ThemeManager;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UploadThemeRequest;
+use App\Services\Admin\ThemeInstallerService;
+use App\Services\Admin\ThemeMarketplaceService;
 use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ThemeController extends Controller
 {
     public function __construct(
         private readonly ThemeManager $manager,
         private readonly SettingsService $settings,
+        private readonly ThemeInstallerService $installer,
+        private readonly ThemeMarketplaceService $marketplace,
     ) {
     }
+
+    // -----------------------------------------------------------------------
+    // Installed themes list
+    // -----------------------------------------------------------------------
 
     public function index(): View
     {
         $discovered = $this->manager->discover();
         $activeSlug = $this->manager->active()->slug();
 
-        // Pull version/installed_at from DB for registered themes.
         $dbThemes = Schema::hasTable('themes')
             ? DB::table('themes')->get()->keyBy('slug')
             : collect();
@@ -33,10 +43,49 @@ class ThemeController extends Controller
         return view('admin.themes.index', compact('discovered', 'activeSlug', 'dbThemes'));
     }
 
+    // -----------------------------------------------------------------------
+    // Screenshot
+    // -----------------------------------------------------------------------
+
+    /**
+     * Serve the theme's screenshot image directly from the themes/ directory.
+     * Returns 404 when the theme is unknown or has no screenshot file.
+     */
+    public function screenshot(string $slug): Response
+    {
+        $theme = $this->manager->discover()
+            ->first(fn (ThemeContract $t): bool => $t->slug() === $slug);
+
+        if ($theme === null) {
+            abort(404);
+        }
+
+        $path = $this->manager->screenshotPath($slug);
+
+        if ($path === '') {
+            abort(404);
+        }
+
+        $mime = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp'        => 'image/webp',
+            default       => 'image/png',
+        };
+
+        return response(file_get_contents($path) ?: '', 200, [
+            'Content-Type'  => $mime,
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
+    // -----------------------------------------------------------------------
+    // Activate an installed theme
+    // -----------------------------------------------------------------------
+
     public function activate(string $slug): RedirectResponse
     {
         $theme = $this->manager->discover()
-            ->first(fn (ThemeContract $t) => $t->slug() === $slug);
+            ->first(fn (ThemeContract $t): bool => $t->slug() === $slug);
 
         if ($theme === null) {
             return back()->with('error', "Theme [{$slug}] not found.");
@@ -58,13 +107,80 @@ class ThemeController extends Controller
         );
 
         $this->manager->activate($slug);
-
-        // Keep the settings table in sync so the Settings page reflects the change.
         $this->settings->set('active_theme', $slug);
-
-        // Clear compiled views so the new theme's paths take effect immediately.
         Artisan::call('view:clear');
 
         return back()->with('success', "\"{$theme->name()}\" is now the active theme.");
+    }
+
+    // -----------------------------------------------------------------------
+    // Marketplace
+    // -----------------------------------------------------------------------
+
+    public function marketplace(): View
+    {
+        $available      = $this->marketplace->fetchAvailable();
+        $installedSlugs = $this->manager->discover()
+            ->map(fn (ThemeContract $t): string => $t->slug())
+            ->all();
+
+        return view('admin.themes.marketplace', compact('available', 'installedSlugs'));
+    }
+
+    public function refreshMarketplace(): RedirectResponse
+    {
+        $this->marketplace->clearCache();
+
+        return redirect()
+            ->route('admin.themes.marketplace')
+            ->with('success', 'Marketplace registry has been refreshed.');
+    }
+
+    public function installFromMarketplace(string $slug): RedirectResponse
+    {
+        $entry = $this->marketplace->findBySlug($slug);
+
+        if ($entry === null) {
+            return back()->with('error', "Theme [{$slug}] was not found in the marketplace.");
+        }
+
+        $downloadUrl = (string) ($entry['download_url'] ?? '');
+
+        if ($downloadUrl === '') {
+            return back()->with('error', "Marketplace entry for [{$slug}] has no download URL.");
+        }
+
+        try {
+            $theme = $this->installer->installFromUrl($downloadUrl);
+        } catch (RuntimeException $e) {
+            return back()->with('error', "Installation failed: {$e->getMessage()}");
+        }
+
+        return redirect()
+            ->route('admin.themes.index')
+            ->with('success', "\"{$theme->name()}\" has been installed from the marketplace.");
+    }
+
+    // -----------------------------------------------------------------------
+    // Upload
+    // -----------------------------------------------------------------------
+
+    public function upload(UploadThemeRequest $request): RedirectResponse
+    {
+        $file = $request->file('theme_zip');
+
+        if ($file === null) {
+            return back()->with('error', 'No file was received.');
+        }
+
+        try {
+            $theme = $this->installer->installFromUpload($file);
+        } catch (RuntimeException $e) {
+            return back()->with('error', "Installation failed: {$e->getMessage()}");
+        }
+
+        return redirect()
+            ->route('admin.themes.index')
+            ->with('success', "\"{$theme->name()}\" has been installed successfully.");
     }
 }
