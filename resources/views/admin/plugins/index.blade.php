@@ -73,17 +73,28 @@
                     {{-- Action --}}
                     <div class="mt-auto border-t border-gray-100 px-5 py-3">
                         @if ($canToggle)
-                            <form method="POST" action="{{ route('admin.plugins.toggle', $plugin->slug()) }}">
+                            <form
+                                id="plugin-toggle-{{ $plugin->slug() }}"
+                                method="POST"
+                                action="{{ route('admin.plugins.toggle', $plugin->slug()) }}"
+                            >
                                 @csrf
-                                <button type="submit"
-                                        @class([
-                                            'w-full rounded-lg px-4 py-2 text-sm font-medium transition',
-                                            'bg-red-50 text-red-600 hover:bg-red-100' => $isActive,
-                                            'bg-indigo-600 text-white hover:bg-indigo-700' => ! $isActive,
-                                        ])
-                                        @if ($isActive)
-                                            onclick="return confirm('Disable \"{{ $plugin->name() }}\"? Its routes and views will become unavailable until re-enabled.')"
-                                        @endif
+                                <button
+                                    type="button"
+                                    @click="$dispatch('confirm-action', {
+                                        title:       '{{ $isActive ? 'Disable' : 'Enable' }} {{ addslashes($plugin->name()) }}',
+                                        message:     '{{ $isActive
+                                            ? 'Its routes and views will become unavailable until re-enabled.'
+                                            : 'The plugin will be activated and its routes will become available.' }}',
+                                        formId:      'plugin-toggle-{{ $plugin->slug() }}',
+                                        confirmText: '{{ $isActive ? 'Disable' : 'Enable' }}',
+                                        variant:     '{{ $isActive ? 'danger' : 'primary' }}',
+                                    })"
+                                    @class([
+                                        'w-full rounded-lg px-4 py-2 text-sm font-medium transition',
+                                        'bg-red-50 text-red-600 hover:bg-red-100' => $isActive,
+                                        'bg-indigo-600 text-white hover:bg-indigo-700' => ! $isActive,
+                                    ])
                                 >
                                     {{ $isActive ? 'Disable' : 'Enable' }}
                                 </button>
