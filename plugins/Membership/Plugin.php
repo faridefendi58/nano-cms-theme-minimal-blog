@@ -3,9 +3,15 @@
 namespace Plugins\Membership;
 
 use App\Core\Contracts\PluginContract;
+use App\Core\DashboardWidget;
+use App\Events\CollectDashboardWidgets;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Plugins\Membership\Enums\PaymentStatus;
+use Plugins\Membership\Enums\SubscriptionStatus;
 use Plugins\Membership\Models\Membership;
 use Plugins\Membership\Models\Payment;
 
@@ -63,6 +69,32 @@ class Plugin implements PluginContract
             'payments',
             fn (User $user) => $user->hasMany(Payment::class),
         );
+
+        Event::listen(CollectDashboardWidgets::class, function (CollectDashboardWidgets $event): void {
+            $user = Auth::user();
+
+            if ($user === null || ! $user->isAdmin()) {
+                return;
+            }
+
+            $pending = Payment::where('status', PaymentStatus::Pending)->count();
+
+            $event->add(
+                new DashboardWidget(
+                    'Active Members',
+                    Membership::where('status', SubscriptionStatus::Active)->count(),
+                    'green',
+                ),
+                new DashboardWidget(
+                    'Pending Payments',
+                    $pending,
+                    $pending > 0 ? 'yellow' : 'gray',
+                    href: $pending > 0 ? route('admin.payments.index', ['status' => 'pending']) : null,
+                    description: $pending > 0 ? 'Requires review' : null,
+                    urgent: $pending > 0,
+                ),
+            );
+        });
     }
 
     public function deactivate(): void {}

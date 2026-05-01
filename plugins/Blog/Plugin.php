@@ -3,10 +3,15 @@
 namespace Plugins\Blog;
 
 use App\Core\Contracts\PluginContract;
+use App\Core\DashboardWidget;
+use App\Events\CollectDashboardWidgets;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Plugins\Blog\Enums\ArticleStatus;
 use Plugins\Blog\Models\Article;
 use Plugins\Blog\Policies\ArticlePolicy;
 
@@ -52,12 +57,45 @@ class Plugin implements PluginContract
 
         View::composer('welcome', function (\Illuminate\View\View $view): void {
             $view->with('latestArticles', Article::with('author')
-                ->where('status', \Plugins\Blog\Enums\ArticleStatus::Published)
+                ->where('status', ArticleStatus::Published)
                 ->whereNotNull('published_at')
                 ->where('published_at', '<=', now())
                 ->orderByDesc('published_at')
                 ->limit(3)
                 ->get());
+        });
+
+        Event::listen(CollectDashboardWidgets::class, function (CollectDashboardWidgets $event): void {
+            $user = Auth::user();
+
+            if ($user === null) {
+                return;
+            }
+
+            if ($user->isAdmin()) {
+                $event->add(
+                    new DashboardWidget('Total Articles', Article::count(), 'indigo'),
+                    new DashboardWidget('Published', Article::where('status', ArticleStatus::Published)->count(), 'green'),
+                    new DashboardWidget('Premium', Article::where('is_premium', true)->count(), 'amber'),
+                );
+
+                return;
+            }
+
+            // Authors see only their own stats.
+            $event->add(
+                new DashboardWidget('My Articles', Article::where('author_id', $user->id)->count(), 'indigo'),
+                new DashboardWidget(
+                    'Published',
+                    Article::where('author_id', $user->id)->where('status', ArticleStatus::Published)->count(),
+                    'green',
+                ),
+                new DashboardWidget(
+                    'Drafts',
+                    Article::where('author_id', $user->id)->where('status', ArticleStatus::Draft)->count(),
+                    'gray',
+                ),
+            );
         });
     }
 
