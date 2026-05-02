@@ -1,8 +1,0 @@
-{
-    "name": "Minimal Blog",
-    "slug": "minimal-blog",
-    "version": "1.0.0",
-    "description": "A clean, typography-focused blog theme. No membership features required.",
-    "author": "Platform Core",
-    "plugins_required": ["blog"]
-}

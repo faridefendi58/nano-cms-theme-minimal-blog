@@ -1,8 +1,0 @@
-{
-    "name": "Trader Mentor",
-    "slug": "trader-mentor",
-    "version": "1.0.0",
-    "description": "Official theme for the TraderMentor platform. Amber/orange accent, dark-mode first, Figtree typeface.",
-    "author": "TraderMentor",
-    "requires": "1.0.0"
-}
