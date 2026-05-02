@@ -111,5 +111,6 @@
     </div>
 </div>
 
+<x-page-progress />
 </body>
 </html>

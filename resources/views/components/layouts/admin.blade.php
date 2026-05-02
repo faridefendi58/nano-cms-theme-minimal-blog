@@ -208,5 +208,6 @@
 <x-confirm-dialog />
 
 @stack('scripts')
+<x-page-progress />
 </body>
 </html>

@@ -51,5 +51,6 @@
                 {{ $slot }}
             </main>
         </div>
+    <x-page-progress />
     </body>
 </html>

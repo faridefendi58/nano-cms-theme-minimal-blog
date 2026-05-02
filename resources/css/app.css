@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Alpine.js: hide elements with x-cloak until Alpine has initialized */
+[x-cloak] { display: none !important; }
+
 @layer utilities {
     /* Quill editor class-based alignment (inline styles are stripped on render) */
 @layer utilities {

@@ -60,5 +60,6 @@
                 </div>
             </footer>
         </div>
+    <x-page-progress />
     </body>
 </html>
