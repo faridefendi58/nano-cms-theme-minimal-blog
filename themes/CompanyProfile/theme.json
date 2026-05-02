@@ -1,8 +1,0 @@
-{
-    "name": "Company Profile",
-    "slug": "company-profile",
-    "version": "1.0.0",
-    "description": "A modern, professional company profile theme. Blue accent, Inter typeface, light-mode first with full dark mode support. No plugins required.",
-    "author": "Platform Core",
-    "plugins_required": []
-}
