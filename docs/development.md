@@ -317,7 +317,7 @@ Build output goes to `public/build/`. The manifest is at `public/build/manifest.
 
 ## Testing
 
-Run tests:
+### Core application tests
 
 ```bash
 composer test
@@ -334,6 +334,63 @@ composer test
 - Use `RefreshDatabase` trait in Feature tests.
 - Use model factories — never raw `DB::insert()` in tests.
 - Test the policy logic, not just happy paths.
+
+### Plugin tests
+
+Each plugin owns its test suite entirely — nothing is hardcoded in the root
+`phpunit.xml` or `composer.json`. To run a plugin's tests:
+
+```bash
+# Run all Shop plugin tests
+vendor/bin/phpunit -c plugins/Shop/phpunit.xml
+
+# Run only unit tests
+vendor/bin/phpunit -c plugins/Shop/phpunit.xml --testsuite "Shop Unit"
+
+# Run only feature tests
+vendor/bin/phpunit -c plugins/Shop/phpunit.xml --testsuite "Shop Feature"
+
+# Run a specific test class or method
+vendor/bin/phpunit -c plugins/Shop/phpunit.xml --filter CartServiceTest
+vendor/bin/phpunit -c plugins/Shop/phpunit.xml --filter adminCanCreateProduct
+```
+
+The pattern for every plugin is the same — replace `Shop` with the plugin name:
+
+```bash
+vendor/bin/phpunit -c plugins/{PluginName}/phpunit.xml
+```
+
+### Plugin test structure
+
+A plugin's test suite lives entirely inside its own directory:
+
+```
+plugins/Shop/
+├── phpunit.xml          ← PHPUnit config (points to Tests/bootstrap.php)
+└── Tests/
+    ├── bootstrap.php    ← loads app autoloader, registers test namespaces,
+    │                       activates the plugin in the test DB before boot
+    ├── ShopTestCase.php ← abstract base (runs migrations, DatabaseTransactions)
+    ├── Unit/            ← pure unit tests (no HTTP, no DB required)
+    └── Feature/         ← HTTP feature tests (routes, policies, controllers)
+```
+
+The `bootstrap.php` file activates the plugin row in the test database **before**
+the Laravel application boots. This means routes, policies, and service bindings
+are registered through the normal `Plugin::boot()` path — no manual wiring needed
+in test setup code.
+
+### Writing tests for a new plugin
+
+1. Create `plugins/{Name}/phpunit.xml` — copy from `plugins/Shop/phpunit.xml`,
+   replacing `Shop` with the plugin name.
+2. Create `plugins/{Name}/Tests/bootstrap.php` — copy from
+   `plugins/Shop/Tests/bootstrap.php`, updating the plugin `slug`, `name`, and
+   version to match.
+3. Create `plugins/{Name}/Tests/{Name}TestCase.php` extending `Tests\TestCase`,
+   using `DatabaseTransactions`, running the plugin's migrations in `setUp()`.
+4. Do **not** add entries to the root `phpunit.xml` or `composer.json`.
 
 ---
 

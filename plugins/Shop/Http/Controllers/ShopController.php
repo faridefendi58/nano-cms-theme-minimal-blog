@@ -41,13 +41,16 @@ class ShopController extends Controller
         $products   = $query->paginate((int) config('shop.per_page', 12))->withQueryString();
         $categories = ProductCategory::orderBy('name')->get();
 
-        /** @phpstan-ignore argument.type */
         return view('shop::index', compact('products', 'categories'));
     }
 
     public function show(Request $request, Product $product): View
     {
-        $this->authorize('view', $product);
+        // Inactive products are invisible to the public storefront.
+        // Return 404 rather than 403 to avoid revealing the product exists.
+        if (! $product->is_active && (! $request->user() || ! $request->user()->isAdmin())) {
+            abort(404);
+        }
 
         $product->load('images', 'category');
 
@@ -61,7 +64,6 @@ class ShopController extends Controller
             ->limit(4)
             ->get();
 
-        /** @phpstan-ignore argument.type */
         return view('shop::show', compact('product', 'related'));
     }
 }

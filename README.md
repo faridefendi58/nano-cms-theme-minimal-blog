@@ -76,13 +76,16 @@ php artisan tinker
 ## Key Commands
 
 ```bash
-composer test          # clear config + run PHPUnit
+composer test          # clear config + run PHPUnit (core tests only)
 composer stan          # PHPStan static analysis (level 6)
 composer cs            # PHP_CodeSniffer check
 composer cs-fix        # PHP_CodeSniffer auto-fix
 npm run build          # production Vite build
 php artisan view:clear # clear compiled Blade cache
 php artisan migrate    # run pending migrations
+
+# Plugin tests (each plugin owns its own test suite)
+vendor/bin/phpunit -c plugins/Shop/phpunit.xml
 ```
 
 ---

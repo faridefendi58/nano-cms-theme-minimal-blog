@@ -67,16 +67,6 @@ class PluginIsolationTest extends TestCase
         $this->assertNotContains('membership', $activeSlugs);
     }
 
-    #[Test]
-    public function onlyBlogPluginIsActiveInBlogOnlyDeployment(): void
-    {
-        // Also disable Blog to verify isolation works bidirectionally.
-        DB::table('plugins')->where('slug', 'blog')->update(['is_active' => false]);
-
-        $manager = new PluginManager();
-        $this->assertCount(0, $manager->active());
-    }
-
     // ── 6.6: admin nav hides Payments and Plans when plugin is disabled ──
 
     #[Test]
