@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\PluginManager;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Plugins\Blog\Enums\ArticleStatus;
 use Plugins\Blog\Models\Article;
@@ -9,10 +10,9 @@ use Plugins\Membership\Http\Controllers\Admin\PlanController as AdminPlanControl
 use Plugins\Membership\Http\Controllers\MembershipController;
 
 
-Route::get('/dashboard', function () {
-    /** @var \App\Models\User $authUser */
-    $authUser = auth()->user();
-    $membership = $authUser->membership;
+Route::get('/dashboard', function (Request $request) {
+    $authUser = $request->user();
+    $membership = $authUser?->membership;
 
     $blogActive = app(PluginManager::class)->active()->contains(fn ($p) => $p->slug() === 'blog');
 
