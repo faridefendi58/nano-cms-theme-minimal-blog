@@ -57,8 +57,17 @@ class ThemeInstallerService
 
         $tmpFile = tempnam(sys_get_temp_dir(), 'nano_theme_') . '.zip';
 
+        $token = (string) config('platform.theme_marketplace_token', '');
+
+        $headers = $token !== ''
+            ? "Authorization: Bearer {$token}\r\n"
+            : '';
+
         $context = stream_context_create([
-            'https' => ['timeout' => 30],
+            'https' => [
+                'timeout' => 30,
+                'header'  => $headers,
+            ],
         ]);
 
         $bytes = @file_get_contents($url, false, $context);

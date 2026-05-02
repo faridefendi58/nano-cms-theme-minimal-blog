@@ -69,8 +69,25 @@ return [
 
     'theme_marketplace_url' => env(
         'THEME_MARKETPLACE_URL',
-        'https://raw.githubusercontent.com/nano-cms/theme-registry/main/themes.json'
+        'https://raw.githubusercontent.com/faridefendi58/nano-cms-theme-registry/main/themes.json'
     ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Theme Marketplace Token
+    |--------------------------------------------------------------------------
+    |
+    | A GitHub Personal Access Token (PAT) used to authenticate requests to
+    | the registry JSON and theme ZIP download URLs. Required when the registry
+    | repo or theme repos are private. Leave empty for public repos.
+    |
+    | Minimum required scope: Contents (read-only) on the relevant repos.
+    |
+    | Generate at: https://github.com/settings/personal-access-tokens/new
+    |
+    */
+
+    'theme_marketplace_token' => env('THEME_MARKETPLACE_TOKEN', ''),
 
     'plugins' => [
         // 'blog' => [

@@ -84,9 +84,15 @@ class ThemeMarketplaceService
         }
 
         try {
-            $response = Http::timeout(10)
-                ->acceptJson()
-                ->get($url);
+            $token = (string) config('platform.theme_marketplace_token', '');
+
+            $request = Http::timeout(10)->acceptJson();
+
+            if ($token !== '') {
+                $request = $request->withToken($token);
+            }
+
+            $response = $request->get($url);
 
             if (!$response->successful()) {
                 return [];
