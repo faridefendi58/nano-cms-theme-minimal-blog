@@ -37,7 +37,7 @@
                 </header>
             @endisset
 
-            <main class="flex-1">
+            <main class="flex-1 py-20">
                 {{ $slot }}
             </main>
 
