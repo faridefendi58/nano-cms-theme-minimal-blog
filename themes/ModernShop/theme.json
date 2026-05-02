@@ -1,0 +1,8 @@
+{
+    "name": "Modern Shop",
+    "slug": "modern-shop",
+    "version": "1.0.0",
+    "description": "A clean, conversion-focused e-commerce theme. Violet accent, Plus Jakarta Sans typeface, dark-mode first with light mode support. Requires the Shop plugin.",
+    "author": "Platform Core",
+    "plugins_required": ["shop"]
+}

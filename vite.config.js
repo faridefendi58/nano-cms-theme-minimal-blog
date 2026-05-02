@@ -11,6 +11,8 @@ export default defineConfig({
                 'themes/MinimalBlog/assets/js/app.js',
                 'themes/CompanyProfile/assets/css/app.css',
                 'themes/CompanyProfile/assets/js/app.js',
+                'themes/ModernShop/assets/css/app.css',
+                'themes/ModernShop/assets/js/app.js',
             ],
             refresh: [
                 'themes/**/*.blade.php',
