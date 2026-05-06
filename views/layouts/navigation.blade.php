@@ -1,5 +1,5 @@
 <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl border-b border-gray-100 dark:border-white/5 transition-colors"
-     x-data="{ open: false }">
+     x-data="{ open: false, searchOpen: false }">
     @php
         $themeManager = app(\App\Core\ThemeManager::class);
         $logoPath    = $themeManager->getSetting('minimal-blog', 'logo_path');
@@ -43,6 +43,17 @@
                 </a>
             @endforeach
 
+            {{-- Search toggle --}}
+            @if (Route::has('articles.search'))
+                <button @click="searchOpen = !searchOpen"
+                        :aria-expanded="searchOpen"
+                        aria-label="Search articles"
+                        class="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+                    <svg x-show="!searchOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                    <svg x-show="searchOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            @endif
+
             <div class="w-px h-5 bg-gray-200 dark:bg-white/10 mx-2"></div>
 
             {{-- Dark mode toggle --}}
@@ -79,16 +90,54 @@
         </div>
 
         {{-- Mobile toggle --}}
-        <button @click="open = !open"
-                class="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
-            <svg x-show="!open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
-            <svg x-show="open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-        </button>
-    </div>
+        <div class="flex items-center gap-2 md:hidden">
+            @if (Route::has('articles.search'))
+                <button @click="searchOpen = !searchOpen"
+                        aria-label="Search articles"
+                        class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+                    <svg x-show="!searchOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                    <svg x-show="searchOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            @endif
+            <button @click="open = !open"
+                    class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+                    aria-label="Toggle menu">
+                <svg x-show="!open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg x-show="open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+    {{-- Inline search panel (desktop + mobile) --}}
+    @if (Route::has('articles.search'))
+        <div x-show="searchOpen"
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-1"
+             class="border-t border-gray-100 dark:border-white/5 bg-white/95 dark:bg-gray-950/95 backdrop-blur-xl px-4 py-3">
+            <form method="GET" action="{{ route('articles.search') }}" role="search"
+                  class="max-w-5xl mx-auto flex gap-2">
+                <label for="nav-search-mb" class="sr-only">Search articles</label>
+                <input id="nav-search-mb"
+                       type="search"
+                       name="q"
+                       value="{{ request('q') }}"
+                       placeholder="Search articles…"
+                       x-init="$watch('searchOpen', v => v && $nextTick(() => $el.focus()))"
+                       class="flex-1 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900 px-4 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-400/40 transition">
+                <button type="submit"
+                        class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-90 transition-opacity shadow-sm">
+                    Search
+                </button>
+            </form>
+        </div>
+    @endif
 
     {{-- Mobile menu --}}
     <div x-show="open"
