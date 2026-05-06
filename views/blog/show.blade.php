@@ -78,12 +78,18 @@
 
         {{-- Article content --}}
         @else
+            @php
+                // Strip Quill inline styles (hardcoded colours, white-space, widths)
+                // and replace &nbsp; so long text wraps correctly.
+                $bodyHtml = preg_replace('/\s+style="[^"]*"/i', '', $article->content ?? '');
+                $bodyHtml = str_replace('&nbsp;', ' ', $bodyHtml ?? '');
+            @endphp
             <div class="prose prose-lg prose-gray dark:prose-invert max-w-none article-body
                         [&_a]:text-violet-600 dark:[&_a]:text-violet-400 [&_a]:no-underline [&_a:hover]:underline
                         [&_code]:text-fuchsia-600 dark:[&_code]:text-fuchsia-400
                         [&_blockquote]:border-l-violet-400 [&_blockquote]:bg-violet-50/50 dark:[&_blockquote]:bg-violet-500/5 [&_blockquote]:rounded-r-lg [&_blockquote]:py-0.5 [&_blockquote]:pr-4
                         prose-headings:font-extrabold prose-headings:tracking-tight">
-                {!! $article->content !!}
+                {!! $bodyHtml !!}
             </div>
 
             {{-- Tags --}}
